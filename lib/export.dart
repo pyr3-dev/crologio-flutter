@@ -3,18 +3,65 @@ export 'package:flutter/material.dart';
 export 'package:flutter/foundation.dart';
 
 export 'package:flutter/services.dart';
-//Utils
-export 'package:app_core_utils/app_core_utils.dart';
-//Ui
-export 'package:crologio_ui_library/crologio_ui_library.dart';
 
 //Screen
-export 'app/feature/main_app_error_widget.dart';
 export 'package:flutter_web_plugins/url_strategy.dart';
-export 'package:auth_module/auth_module.dart';
-export 'package:crologio/app/feature/splash/splash_binding.dart';
-export 'package:crologio/app/feature/splash/splash_screen.dart';
-export 'package:crologio/app/routing/app_routes.dart';
-export 'package:crologio/app/routing/app_pages.dart';
+export 'package:crologio/presentation/splash/splash_binding.dart';
+export 'package:crologio/presentation/splash/splash_screen.dart';
+export 'package:crologio/routing/app_routes.dart';
+export 'package:crologio/routing/app_pages.dart';
 
 export 'app_initializer.dart';
+
+
+
+export 'package:crologio/utils/result.dart';
+export 'package:crologio/utils/command.dart';
+export 'package:crologio/services/get_storage_service.dart';
+export 'package:crologio/apis/dio_base_client.dart';
+export 'package:crologio/utils/di/di_app_core_utils.dart';
+export 'package:crologio/utils/constants/app_constants.dart';
+export 'package:crologio/utils/constants/assets_constants.dart';
+export 'package:crologio/utils/constants/api_constants.dart';
+export 'package:crologio/utils/extensions/build_context_extensions.dart';
+export 'package:crologio/utils/form_validation.dart';
+export 'package:crologio/apis/errors/api_exceptions.dart';
+export 'package:crologio/apis/errors/dio_error_handler.dart';
+
+//Packages
+export 'package:dio/dio.dart';
+export 'package:get/get.dart' hide FormData, MultipartFile, Response;
+export 'package:get_storage_wasm/get_storage_wasm.dart';
+export 'package:form_field_validator/form_field_validator.dart'
+    hide FormFieldValidator;
+export 'package:logging/logging.dart';
+export 'package:freezed_annotation/freezed_annotation.dart';
+export 'package:flutter_svg/svg.dart';
+export 'package:get_it/get_it.dart';
+export 'package:google_fonts/google_fonts.dart';
+export 'package:loading_animation_widget/loading_animation_widget.dart';
+export 'package:crologio/theme/app_theme.dart';
+export 'package:crologio/theme/scale.dart';
+export 'package:crologio/widgets/spacing_widget.dart';
+export 'package:crologio/widgets/primary_button.dart';
+export 'package:crologio/widgets/secondary_button.dart';
+export 'package:crologio/widgets/custom_app_bar.dart';
+export 'package:crologio/widgets/custom_app_logo.dart';
+export 'package:crologio/widgets/app_base_screen.dart';
+export 'package:crologio/widgets/circular_animation_indicator.dart';
+export 'package:crologio/widgets/responsive_popup.dart';
+export 'package:crologio/widgets/error_state_widget.dart';
+export 'package:crologio/widgets/responsive.dart';
+export 'package:crologio/widgets/custom_toast.dart';
+export 'package:crologio/widgets/main_app_error_widget.dart';
+export 'package:crologio/presentation/login_screen/login_controller.dart';
+export 'package:crologio/widgets/custom_text_form_field.dart';
+
+export 'package:crologio/models/login_response.dart';
+export 'package:crologio/presentation/dashboard_screen/dashboard_controller.dart';
+
+export 'package:crologio/presentation/dashboard_screen/dashboard_binding.dart';
+export 'package:crologio/presentation/dashboard_screen/dashboard_screen.dart';
+export 'package:crologio/presentation/login_screen/login_binding.dart';
+export 'package:crologio/presentation/login_screen/login_screen.dart';
+export 'package:crologio/apis/auth_api_client.dart';

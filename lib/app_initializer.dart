@@ -20,7 +20,6 @@ class AppInitializer {
 
     // Initialize GetIt dependencies
     await initDependenciesAppCoreUtils();
-    await initDependenciesAuthModule();
 
     // Lock device orientation to portrait mode
     await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
@@ -28,8 +27,8 @@ class AppInitializer {
     // Set the status bar color and brightness
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
-        statusBarColor: AppTheme.secondaryLight,
-        systemNavigationBarColor: AppTheme.secondaryLight,
+        statusBarColor: AppTheme.colorBlack,
+        systemNavigationBarColor: AppTheme.colorBlack,
         statusBarIconBrightness: Brightness.light,
         systemNavigationBarIconBrightness: Brightness.light,
       ),
