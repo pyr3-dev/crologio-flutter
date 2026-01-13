@@ -19,7 +19,7 @@ class SecondaryButton extends StatelessWidget {
     required this.text,
     this.onPressed,
     this.backgroundColor, // Alice Blue
-    this.borderColor = AppTheme.primaryLight, // Byzantine Blue
+    this.borderColor = CrologioTheme.primaryColor, // Byzantine Blue
     this.textStyle,
     this.icon,
     this.isLoading = false,

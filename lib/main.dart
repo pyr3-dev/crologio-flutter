@@ -32,8 +32,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: AppTheme.colorBlack,
-        systemNavigationBarColor: AppTheme.colorBlack,
+        statusBarColor: CrologioTheme.backgroundColorDark,
+        systemNavigationBarColor: CrologioTheme.backgroundColorDark,
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.light,
         systemNavigationBarIconBrightness: Brightness.light,
@@ -41,8 +41,8 @@ class MyApp extends StatelessWidget {
       child: GetMaterialApp(
         title: AppConstants.appName,
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.lightTheme,
+        theme: CrologioTheme.lightTheme,
+        darkTheme: CrologioTheme.darkTheme,
         themeMode: ThemeMode.light,
         initialRoute: AppRoutes.splash,
         getPages: AppPages.pages,

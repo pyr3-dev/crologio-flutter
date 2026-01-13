@@ -97,11 +97,11 @@ class CustomTextField extends StatelessWidget {
         onTapUpOutside: (event) {
           FocusScope.of(context).requestFocus(FocusNode());
         },
-        style: GoogleFonts.nunito(
-          color: context.themeData.colorScheme.onSurfaceVariant,
-          fontSize: AppSizes.s18,
-          fontWeight: FontWeight.w600,
-        ),
+        // style: GoogleFonts.nunito(
+        //   color: context.themeData.colorScheme.onSurfaceVariant,
+        //   fontSize: AppSizes.s18,
+        //   fontWeight: FontWeight.w600,
+        // ),
 
         textAlign: textAlign ?? TextAlign.start,
         autovalidateMode: autovalidateMode ?? AutovalidateMode.disabled,
@@ -134,14 +134,7 @@ class CustomTextField extends StatelessWidget {
           border: border ?? inputBorder,
           enabledBorder: enabledBorder ?? inputBorder,
           errorBorder: errorBorder ?? inputBorder,
-          labelStyle:
-              lableStyle ??
-              GoogleFonts.nunito(
-                color: AppTheme.onSurfaceVariantLight,
-                fontSize: AppSizes.s16,
-                fontWeight: FontWeight.w600,
-              ),
-
+          labelStyle: lableStyle,
           errorMaxLines: errorMaxLines ?? 5,
           disabledBorder: focusedBorder ?? inputBorder,
           focusedErrorBorder: focusedBorder ?? inputBorder,

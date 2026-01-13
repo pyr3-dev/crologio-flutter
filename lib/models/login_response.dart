@@ -73,7 +73,6 @@ class LoginResponse with _$LoginResponse {
 
     DateTime? winterEndDate,
     DateTime? winterStartDate,
-
     String? currentSeason,
     String? membershipId,
 

@@ -37,12 +37,12 @@ class ErrorScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: AppTheme.errorLight.withValues(alpha: 0.1),
+                    color: CrologioTheme.errorColor.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.error_outline_rounded,
-                    color: AppTheme.errorLight,
+                    color: CrologioTheme.errorColor,
                     size: 64,
                   ),
                 ),
@@ -66,16 +66,16 @@ class ErrorScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppTheme.errorLight.withValues(alpha: 0.05),
+                      color: CrologioTheme.errorColor.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: AppTheme.errorLight.withValues(alpha: 0.2),
+                        color: CrologioTheme.errorColor.withValues(alpha: 0.2),
                       ),
                     ),
                     child: Text(
                       details.exception.toString(),
                       style: context.textTheme.bodyMedium?.copyWith(
-                        color: AppTheme.errorLight,
+                        color: CrologioTheme.errorColor,
                         fontFamily: 'monospace',
                       ),
                       textAlign: TextAlign.left,
@@ -134,7 +134,7 @@ class ErrorScreen extends StatelessWidget {
                                 message: 'Error details copied to clipboard',
                                 duration: Duration(seconds: 2),
                                 backgroundColor:
-                                    AppTheme.onSecondaryContainerLight,
+                                    CrologioTheme.secondaryColor,
                               ),
                             );
                           }
@@ -175,7 +175,7 @@ class ErrorScreen extends StatelessWidget {
                           Get.offAllNamed(AppRoutes.splash);
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.primaryLight,
+                          backgroundColor: CrologioTheme.primaryColor,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           elevation: 0,

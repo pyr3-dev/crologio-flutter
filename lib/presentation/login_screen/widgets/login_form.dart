@@ -1,5 +1,4 @@
 import '../../../export.dart';
-
 /// Bottom form section with email/password fields, buttons and links.
 class LoginFormFields extends GetView<LoginController> {
   const LoginFormFields({super.key});
@@ -110,9 +109,7 @@ class LoginFormFields extends GetView<LoginController> {
             Expanded(
               child: TextButton(
                 onPressed: () {
-                  ShowCustomToast().showSuccessToast(
-                    description: "Coming soon",
-                  );
+                  Get.toNamed(AppRoutes.register);
                 },
                 child: Text(
                   'Sign Up',

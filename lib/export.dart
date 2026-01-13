@@ -65,3 +65,6 @@ export 'package:crologio/presentation/dashboard_screen/dashboard_screen.dart';
 export 'package:crologio/presentation/login_screen/login_binding.dart';
 export 'package:crologio/presentation/login_screen/login_screen.dart';
 export 'package:crologio/apis/auth_api_client.dart';
+export 'package:crologio/presentation/register_screen/register_binding.dart';
+export 'package:crologio/presentation/register_screen/register_screen.dart';
+export 'package:crologio/presentation/register_screen/register_controller.dart';

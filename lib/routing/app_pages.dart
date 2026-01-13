@@ -1,3 +1,5 @@
+
+
 import '../export.dart';
 
 class AppPages {
@@ -12,6 +14,12 @@ class AppPages {
       transition: Transition.noTransition,
       page: () => const LoginScreen(),
       binding: LoginBinding(), // Binding for LoginViewModel
+    ),
+    GetPage(
+      name: AppRoutes.register,
+      transition: Transition.noTransition,
+      page: () => const RegisterScreen(),
+      binding: RegisterBinding(),
     ),
 
     GetPage(

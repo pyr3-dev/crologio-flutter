@@ -27,8 +27,8 @@ class AppInitializer {
     // Set the status bar color and brightness
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
-        statusBarColor: AppTheme.colorBlack,
-        systemNavigationBarColor: AppTheme.colorBlack,
+        statusBarColor: CrologioTheme.backgroundColorDark,
+        systemNavigationBarColor: CrologioTheme.backgroundColorDark,
         statusBarIconBrightness: Brightness.light,
         systemNavigationBarIconBrightness: Brightness.light,
       ),

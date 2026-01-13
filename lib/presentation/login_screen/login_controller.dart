@@ -8,8 +8,12 @@ class LoginController extends GetxController {
   final errorMessage = ''.obs;
 
   // Text controllers
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController emailController = TextEditingController(
+    // text: "alex@yopmail.com",
+  );
+  final TextEditingController passwordController = TextEditingController(
+    // text: "alex@yopmail.com",
+  );
   final isPasswordHidden = true.obs;
 
   // Form key
@@ -58,10 +62,5 @@ class LoginController extends GetxController {
     }
   }
 
-  @override
-  void onClose() {
-    emailController.dispose();
-    passwordController.dispose();
-    super.onClose();
-  }
+
 }

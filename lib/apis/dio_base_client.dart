@@ -55,7 +55,8 @@ class DioClient {
           if (e.response != null) {
             _log.warning('Error Response Data: ${e.response?.data}');
           }
-          if (e.response?.statusCode == 401) {
+          if (e.response?.statusCode == 401 &&
+              e.response?.requestOptions.uri.path != '/api/auth/login') {
             _log.warning('LOGOUT: ${e.response?.data}');
             authApiClient.logout();
             ShowCustomToast().showErrorToast(

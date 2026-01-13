@@ -23,9 +23,9 @@ class PrimaryButton extends StatelessWidget {
     this.onPressed,
     this.padding,
     this.activeIconColor,
-    this.activeBackgroundColor = AppTheme.secondaryLight, // Byzantine Blue
+    this.activeBackgroundColor = CrologioTheme.secondaryColor, // Byzantine Blue
     this.inactiveBackgroundColor =
-        AppTheme.onPrimaryContainerLight, // Light Grey
+        CrologioTheme.onPrimaryColor, // Light Grey
     this.activeTextStyle,
     this.inactiveTextStyle,
     this.icon,
