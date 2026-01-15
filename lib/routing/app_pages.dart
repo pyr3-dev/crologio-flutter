@@ -1,6 +1,10 @@
-
-
+import 'package:crologio/presentation/club_detail_screen/club_detail_binding.dart';
+import 'package:crologio/presentation/club_detail_screen/club_detail_screen.dart';
+import 'package:crologio/presentation/club_screen/club_binding.dart';
+import 'package:crologio/presentation/club_screen/club_screen.dart';
 import 'package:crologio/presentation/coach/coach_calendar/coach_calendar_binding.dart';
+import 'package:crologio/presentation/invoice_screen/invoice_binding.dart';
+import 'package:crologio/presentation/invoice_screen/invoice_screen.dart';
 
 import '../export.dart';
 
@@ -41,6 +45,25 @@ class AppPages {
       transition: Transition.noTransition,
       page: () => const CoachCalendarScreen(),
       binding: CoachCalendarBinding(), // Binding for DashboardViewModel
+    ),
+
+    GetPage(
+      name: AppRoutes.club,
+      transition: Transition.noTransition,
+      page: () => const ClubsScreen(),
+      binding: ClubBinding(), // Binding for DashboardViewModel
+    ),
+    GetPage(
+      name: AppRoutes.clubDetail,
+      transition: Transition.noTransition,
+      page: () => const ClubDetailScreen(),
+      binding: ClubDetailBinding(), // Binding for DashboardViewModel
+    ),
+    GetPage(
+      name: AppRoutes.invoice,
+      transition: Transition.noTransition,
+      page: () => const InvoiceScreen(),
+      binding: InvoiceBinding(), // Binding for DashboardViewModel
     ),
   ];
 }
