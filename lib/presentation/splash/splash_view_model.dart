@@ -25,7 +25,7 @@ class SplashController extends GetxController {
       });
     });
   }
-
+//
   /// Checks the login status of the user and navigates to the
   /// appropriate screen based on that status. If the user is logged
   /// in, navigates to the home screen. If the user is not logged in,
