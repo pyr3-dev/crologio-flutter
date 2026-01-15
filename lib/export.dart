@@ -29,8 +29,10 @@ export 'package:crologio/apis/errors/api_exceptions.dart';
 export 'package:crologio/apis/errors/dio_error_handler.dart';
 
 //Packages
+export 'package:calendar_view/calendar_view.dart';
+
 export 'package:dio/dio.dart';
-export 'package:get/get.dart' hide FormData, MultipartFile, Response;
+export 'package:get/get.dart' hide IntExtension,ambiguate,FormData, MultipartFile, Response;
 export 'package:get_storage_wasm/get_storage_wasm.dart';
 export 'package:form_field_validator/form_field_validator.dart'
     hide FormFieldValidator;
@@ -68,3 +70,16 @@ export 'package:crologio/apis/auth_api_client.dart';
 export 'package:crologio/presentation/register_screen/register_binding.dart';
 export 'package:crologio/presentation/register_screen/register_screen.dart';
 export 'package:crologio/presentation/register_screen/register_controller.dart';
+
+//controller & bindings
+export 'package:crologio/presentation/coach/coach_calendar/coach_calendar_controller.dart';
+export 'package:crologio/presentation/coach/coach_dashboard/coach_dashboard_binding.dart';
+export 'package:crologio/presentation/coach/coach_dashboard/coach_dashboard_controller.dart';
+//screen
+export 'package:crologio/presentation/coach/coach_calendar/coach_calendar_screen.dart';
+export 'package:crologio/presentation/coach/coach_dashboard/coach_dashboard_screen.dart';
+//widgest
+export 'package:crologio/widgets/calendar_widgets/calendar_header.dart';
+export 'package:crologio/presentation/coach/coach_dashboard/widget/menu_item.dart';
+export 'package:crologio/presentation/coach/coach_dashboard/widget/statcard.dart';
+export 'package:crologio/presentation/coach/coach_drawer/coach_drawer.dart';

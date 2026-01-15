@@ -4,4 +4,7 @@ abstract class AppRoutes {
   static const String register = '/register';
 
   static const String dashboard = '/dashboard';
+  static const String coachDashboard = '/coach-dashboard';
+  static const String coachCalendar = '/coach-calendar';
+  
 }

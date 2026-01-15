@@ -35,7 +35,7 @@ class SplashController extends GetxController {
     final isLoggedIn = await getStorageService.getToken() != null;
     _log.info('Is authenticated: $isLoggedIn');
     if (isLoggedIn) {
-      Get.offAllNamed(AppRoutes.dashboard);
+      Get.offAllNamed(AppRoutes.coachDashboard);
     } else {
       Get.offAllNamed(AppRoutes.signIn);
     }
