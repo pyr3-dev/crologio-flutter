@@ -8,9 +8,14 @@ abstract class AppRoutes {
   static const String coachCalendar = '/coach-calendar';
 
   static const String club = '/club';
-    static const String clubDetail = '/club-detail';
+  static const String clubDetail = '/club-detail';
 
-      static const String invoice = '/invoice';
+  static const String invoice = '/invoice';
+  static const String invoiceDetail = '/invoice-detail';
 
+  static const String qrCode = '/qr-code';
+  static const String setting = '/setting';
 
+  static const String courtBook = '/court-book';
+  static const String student = '/student';
 }

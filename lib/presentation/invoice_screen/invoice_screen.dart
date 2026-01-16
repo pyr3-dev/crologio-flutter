@@ -1,3 +1,4 @@
+import 'package:crologio/routing/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'invoice_controller.dart';
@@ -289,27 +290,32 @@ class InvoiceScreen extends GetView<InvoiceController> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Container(
-                  height: 34,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF68F5A0),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child:  Row(
-                    children: [
-                      // Icon(Icons.lock, size: 16, color: Colors.black),
-                      Image.asset("assets/images/Info.png",height: 16,width: 16,),
-                      SizedBox(width: 8),
-                      Text(
-                        "Details",
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.black,
+                GestureDetector(onTap: () {
+                   Get.toNamed(AppRoutes.invoiceDetail);    // Get.snackbar("Connect", "Request sent to ${club.title}");
+
+                },
+                  child: Container(
+                    height: 34,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF68F5A0),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child:  Row(
+                      children: [
+                        // Icon(Icons.lock, size: 16, color: Colors.black),
+                        Image.asset("assets/images/Info.png",height: 16,width: 16,),
+                        SizedBox(width: 8),
+                        Text(
+                          "Details",
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.black,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ],
