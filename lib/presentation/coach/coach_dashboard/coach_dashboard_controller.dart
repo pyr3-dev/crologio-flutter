@@ -1,75 +1,261 @@
+// lib/presentation/coach_dashboard/coach_dashboard_controller.dart
+import 'package:crologio/models/dashboard/schedule_response.dart';
+
+import '../../../apis/dashboard_api_client.dart';
 import '../../../export.dart';
 
 class CoachDashboardController extends GetxController {
+  final _log = Logger('CoachDashboardController');
+
+  // API Clients
+  final scheduleApi = ScheduleApiClient();
+  final studentApi = StudentApiClient();
+  final invoiceApi = InvoiceApiClient();
+  final freetimeApi = FreetimeApiClient();
+
+  // Loading states
+  final isLoadingSchedules = false.obs;
+  final isLoadingStats = false.obs;
+  final isLoadingStudents = false.obs;
+  final errorMessage = ''.obs;
+
+  // Data
+  final schedules = <ScheduleResponse>[].obs;
+  final students = <Student>[].obs;
+  final vacations = <Vacation>[].obs;
+  final freeTimes = <FreetimeSlot>[].obs;
+  final stats = Rx<DashboardStats?>(null);
+
+  // Selected date for calendar
+  final selectedDate = DateTime.now().obs;
+
+  // Expanded time slots (7am-10pm by default)
+  final isTimeExpanded = false.obs;
+
+  // Notification count
   final notificationCount = 1.obs;
 
-  final studentsCount = '0'.obs;
-  final todaySessions = '0'.obs;
-  final weekSessions = '0'.obs;
-  final monthHours = '0'.obs;
-
-  final monthIncome = '€0'.obs;
-  final weekIncome = '€0'.obs;
-
-  final paidInvoices = '0'.obs;
-  final unpaidInvoices = '0'.obs;
-
-  final formattedDate = 'Montag, Dezember 15, 2025'.obs;
-
-  final timeSlots = <TimeSlot>[
-    TimeSlot(time: '7:00'),
-    TimeSlot(time: '8:00'),
-    TimeSlot(time: '9:00'),
-    TimeSlot(time: '10:00'),
-    TimeSlot(time: '11:00'),
-    TimeSlot(time: '12:00'),
-    TimeSlot(time: '13:00'),
-    TimeSlot(time: '14:00'),
-    TimeSlot(time: '15:00'),
-    TimeSlot(time: '16:00'),
-    TimeSlot(time: '17:00'),
-    TimeSlot(time: '18:00'),
-    TimeSlot(time: '19:00'),
-    TimeSlot(time: '20:00'),
-    TimeSlot(time: '21:00'),
-    TimeSlot(time: '22:00'),
-  ].obs;
-
-  void selectSlot(int index) {
-    for (var slot in timeSlots) {
-      slot.isSelected.value = false;
-    }
-    timeSlots[index].isSelected.value = true;
+  @override
+  void onInit() {
+    super.onInit();
+    _loadAllData();
   }
 
-  void openDrawer() {}
-  void openProfile() {}
-  void extendTime() {}
-  void addSession() {}
-  void previousDay() {}
-  void nextDay() {}
+  Future<void> _loadAllData() async {
+    await Future.wait([
+      fetchSchedules(),
+      fetchStudents(),
+      fetchVacations(),
+      fetchStats(),
+    ]);
+  }
 
+  Future<void> fetchSchedules() async {
+    try {
+      isLoadingSchedules.value = true;
+      errorMessage.value = '';
+
+      schedules.value = await scheduleApi.getSchedules();
+
+      _log.info('Fetched ${schedules.length} schedules');
+    } catch (e) {
+      _log.severe('Error fetching schedules: $e');
+      errorMessage.value = 'Failed to load schedules';
+      ShowCustomToast().showErrorToast(description: 'Failed to load schedules');
+    } finally {
+      isLoadingSchedules.value = false;
+    }
+  }
+
+  Future<void> fetchStudents() async {
+    try {
+      isLoadingStudents.value = true;
+      students.value = await studentApi.getStudents();
+
+      _log.info('Fetched ${students.length} students');
+    } catch (e) {
+      _log.severe('Error fetching students: $e');
+      ShowCustomToast().showErrorToast(description: 'Failed to load students');
+    } finally {
+      isLoadingStudents.value = false;
+    }
+  }
+
+  Future<void> fetchVacations() async {
+    try {
+      vacations.value = await scheduleApi.getVacations();
+      _log.info('Fetched ${vacations.length} vacations');
+    } catch (e) {
+      _log.severe('Error fetching vacations: $e');
+    }
+  }
+
+  Future<void> fetchStats() async {
+    try {
+      isLoadingStats.value = true;
+      final userId = getStorageService.getUserData()?.id;
+      if (userId != null) {
+        stats.value = await studentApi.getSummary(userId);
+      }
+    } catch (e) {
+      _log.severe('Error fetching stats: $e');
+      ShowCustomToast().showErrorToast(
+        description: 'Failed to load statistics',
+      );
+    } finally {
+      isLoadingStats.value = false;
+    }
+  }
+
+  // Calendar helpers
+  List<ScheduleResponse> getSchedulesForDate(DateTime date) {
+    return schedules.where((schedule) {
+      return isSameDay(schedule.scheduledAt.toLocal(), date.toLocal());
+    }).toList();
+  }
+
+  List<ScheduleResponse> getSchedulesForHour(DateTime date, int hour) {
+    return schedules.where((schedule) {
+      return isSameDay(schedule.scheduledAt.toLocal(), date.toLocal()) &&
+          schedule.scheduledAt.toLocal().hour == hour;
+    }).toList();
+  }
+
+  List<FreetimeSlot> getFreetimesForHour(DateTime date, int hour) {
+    return freeTimes.where((ft) {
+      return isSameDay(ft.date.toLocal(), date.toLocal()) &&
+          ft.date.toLocal().hour == hour;
+    }).toList();
+  }
+
+  bool isVacationDay(DateTime date) {
+    return vacations.any((vacation) {
+      return date.isAfter(
+            vacation.startDate.subtract(const Duration(days: 1)),
+          ) &&
+          date.isBefore(vacation.endDate.add(const Duration(days: 1)));
+    });
+  }
+
+  String? getVacationReason(DateTime date) {
+    final vacation = vacations.firstWhereOrNull((v) {
+      return date.isAfter(v.startDate.subtract(const Duration(days: 1))) &&
+          date.isBefore(v.endDate.add(const Duration(days: 1)));
+    });
+    return vacation?.description ?? vacation?.title;
+  }
+
+  // Stats calculations
+  int get totalStudents => students.length;
+
+  int get todaySessionsCount {
+    final today = DateTime.now();
+    return getSchedulesForDate(today).length;
+  }
+
+  int get weekSessionsCount {
+    final now = DateTime.now();
+    final weekStart = now.subtract(Duration(days: now.weekday - 1));
+    final weekEnd = weekStart.add(const Duration(days: 6));
+
+    return schedules.where((schedule) {
+      return schedule.scheduledAt.isAfter(weekStart) &&
+          schedule.scheduledAt.isBefore(weekEnd);
+    }).length;
+  }
+
+  int get monthSessionsCount {
+    final now = DateTime.now();
+    return schedules.where((schedule) {
+      return schedule.scheduledAt.month == now.month &&
+          schedule.scheduledAt.year == now.year;
+    }).length;
+  }
+
+  int get upcomingSessionsCount {
+    final now = DateTime.now();
+    return schedules.where((schedule) {
+      return schedule.scheduledAt.isAfter(now);
+    }).length;
+  }
+
+  // Navigation
+  void selectDate(DateTime date) {
+    selectedDate.value = date;
+  }
+
+  void previousDay() {
+    selectedDate.value = selectedDate.value.subtract(const Duration(days: 1));
+  }
+
+  void nextDay() {
+    selectedDate.value = selectedDate.value.add(const Duration(days: 1));
+  }
+
+  void goToToday() {
+    selectedDate.value = DateTime.now();
+  }
+
+  void toggleTimeExpansion() {
+    isTimeExpanded.value = !isTimeExpanded.value;
+  }
+
+  // Refresh all data
+  Future<void> refreshAll() async {
+    await _loadAllData();
+  }
+
+  // Helper methods
+  bool isSameDay(DateTime date1, DateTime date2) {
+    return date1.year == date2.year &&
+        date1.month == date2.month &&
+        date1.day == date2.day;
+  }
+
+  Student? getStudentById(String studentId) {
+    return students.firstWhereOrNull((s) => s.id == studentId);
+  }
+
+  String getStudentName(String studentId) {
+    final student = getStudentById(studentId);
+    if (student == null) return 'Unknown Student';
+    return '${student.firstName} ${student.lastName}';
+  }
+
+  Color getStudentColor(String studentId) {
+    final student = getStudentById(studentId);
+    if (student?.trainingColor == null) {
+      return const Color(0xFF02C7A8);
+    }
+    return Color(int.parse(student!.trainingColor!.replaceFirst('#', '0xFF')));
+  }
+
+  // Menu actions
   void openProfileMenu(Offset tapPosition) {
     showMenu<String>(
       context: Get.context!,
       position: RelativeRect.fromLTRB(tapPosition.dx, tapPosition.dy, 16, 0),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       items: <PopupMenuEntry<String>>[
-        menuItem(
+        _menuItem(
           icon: Icons.notifications,
           text: 'Notifications',
-          badge: 1,
+          badge: notificationCount.value,
           value: 'notifications',
         ),
-        menuItem(
+        _menuItem(
           icon: Icons.mail,
           text: 'Messages',
-          badge: 2,
+          badge: 0,
           value: 'messages',
         ),
         const PopupMenuDivider(),
-        menuItem(icon: Icons.person, text: 'Profile', value: 'profile'),
-        menuItem(icon: Icons.receipt_long, text: 'Invoices', value: 'invoices'),
+        _menuItem(icon: Icons.person, text: 'Profile', value: 'profile'),
+        _menuItem(
+          icon: Icons.receipt_long,
+          text: 'Invoices',
+          value: 'invoices',
+        ),
         const PopupMenuDivider(),
         PopupMenuItem<String>(
           value: 'logout',
@@ -85,35 +271,66 @@ class CoachDashboardController extends GetxController {
     ).then(_handleMenuAction);
   }
 
+  PopupMenuItem<String> _menuItem({
+    required IconData icon,
+    required String text,
+    required String value,
+    int? badge,
+  }) {
+    return PopupMenuItem<String>(
+      value: value,
+      child: Row(
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Icon(icon, color: Colors.black),
+              if (badge != null && badge > 0)
+                Positioned(
+                  right: -6,
+                  top: -6,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      badge.toString(),
+                      style: const TextStyle(color: Colors.white, fontSize: 10),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(width: 12),
+          Text(text),
+        ],
+      ),
+    );
+  }
+
   void _handleMenuAction(dynamic value) {
     switch (value) {
       case 'notifications':
-        // Get.toNamed(Routes.notifications);
+        // Navigate to notifications
         break;
       case 'messages':
-        // Get.toNamed(Routes.messages);
+        // Navigate to messages
         break;
       case 'profile':
-        // Get.toNamed(Routes.profile);
+        // Navigate to profile
         break;
       case 'invoices':
-        // Get.toNamed(Routes.invoices);
+        // Navigate to invoices
         break;
       case 'logout':
-        logout();
+        _logout();
         break;
     }
   }
 
-  void logout() {
-    // AuthService.logout();
-    // Get.offAllNamed(Routes.login);
+  void _logout() async {
+    await authApiClient.logout();
   }
-}
-
-class TimeSlot {
-  final String time;
-  final RxBool isSelected = false.obs;
-
-  TimeSlot({required this.time});
 }

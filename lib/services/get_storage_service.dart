@@ -1,5 +1,4 @@
 // Updated GetStorageService with auto supporter mode detection
-
 import 'dart:convert';
 
 import '../export.dart';

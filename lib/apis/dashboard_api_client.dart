@@ -1,0 +1,257 @@
+// lib/apis/schedule_api_client.dart
+import 'package:crologio/models/dashboard/schedule_response.dart';
+
+import '../../export.dart';
+
+class ScheduleApiClient {
+  final _log = Logger('ScheduleApiClient');
+
+  Future<List<ScheduleResponse>> getSchedules() async {
+    try {
+      _log.info('ScheduleApiClient: Fetching schedules');
+
+      final response = await dioClient.dio.get('/coach/getSchedules');
+
+      _log.info('ScheduleApiClient: Schedules fetched successfully');
+
+      final List<dynamic> data = response.data;
+      return data.map((json) => ScheduleResponse.fromJson(json)).toList();
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe('ScheduleApiClient: Unexpected error: $e', e, stackTrace);
+      throw ApiException('Failed to fetch schedules');
+    }
+  }
+
+  Future<ScheduleResponse> addSchedule({
+    required String coachId,
+    required List<String> studentIds,
+    required DateTime date,
+    required String timezone,
+  }) async {
+    try {
+      _log.info('ScheduleApiClient: Adding schedule');
+
+      final response = await dioClient.dio.post(
+        '/coach/addSchedule',
+        data: {
+          'coachId': coachId,
+          'studentId': studentIds,
+          'date': date.toIso8601String(),
+          'timezone': timezone,
+        },
+      );
+
+      _log.info('ScheduleApiClient: Schedule added successfully');
+      return ScheduleResponse.fromJson(response.data['data']);
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe('ScheduleApiClient: Unexpected error: $e', e, stackTrace);
+      throw ApiException('Failed to add schedule');
+    }
+  }
+
+  Future<void> deleteSchedule(String scheduleId) async {
+    try {
+      _log.info('ScheduleApiClient: Deleting schedule');
+
+      await dioClient.dio.delete('/coach/deleteSchedule/$scheduleId');
+
+      _log.info('ScheduleApiClient: Schedule deleted successfully');
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe('ScheduleApiClient: Unexpected error: $e', e, stackTrace);
+      throw ApiException('Failed to delete schedule');
+    }
+  }
+
+  Future<List<Vacation>> getVacations() async {
+    try {
+      _log.info('ScheduleApiClient: Fetching vacations');
+
+      final response = await dioClient.dio.get('/coach/getVacations');
+
+      _log.info('ScheduleApiClient: Vacations fetched successfully');
+
+      final List<dynamic> data = response.data;
+      return data.map((json) => Vacation.fromJson(json)).toList();
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe('ScheduleApiClient: Unexpected error: $e', e, stackTrace);
+      throw ApiException('Failed to fetch vacations');
+    }
+  }
+}
+
+// lib/apis/student_api_client.dart
+class StudentApiClient {
+  final _log = Logger('StudentApiClient');
+
+  Future<List<Student>> getStudents() async {
+    try {
+      _log.info('StudentApiClient: Fetching students');
+
+      final response = await dioClient.dio.get('/coach/getStudents');
+
+      _log.info('StudentApiClient: Students fetched successfully');
+
+      final List<dynamic> data = response.data;
+      return data.map((json) => Student.fromJson(json)).toList();
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe('StudentApiClient: Unexpected error: $e', e, stackTrace);
+      throw ApiException('Failed to fetch students');
+    }
+  }
+
+  Future<DashboardStats> getSummary(String userId) async {
+    try {
+      _log.info('StudentApiClient: Fetching summary');
+
+      final response = await dioClient.dio.get('/coach/getSummary/$userId');
+
+      _log.info('StudentApiClient: Summary fetched successfully');
+      return DashboardStats.fromJson(response.data);
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe('StudentApiClient: Unexpected error: $e', e, stackTrace);
+      throw ApiException('Failed to fetch summary');
+    }
+  }
+}
+
+// lib/apis/invoice_api_client.dart
+class InvoiceApiClient {
+  final _log = Logger('InvoiceApiClient');
+
+  Future<Invoice> createInvoiceForSchedule(String scheduleId) async {
+    try {
+      _log.info('InvoiceApiClient: Creating invoice');
+
+      final response = await dioClient.dio.post(
+        '/invoice/createInvoiceForScheduleId/$scheduleId',
+      );
+
+      _log.info('InvoiceApiClient: Invoice created successfully');
+      return Invoice.fromJson(response.data);
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe('InvoiceApiClient: Unexpected error: $e', e, stackTrace);
+      throw ApiException('Failed to create invoice');
+    }
+  }
+
+  Future<Invoice> markAsPaid(String invoiceId) async {
+    try {
+      _log.info('InvoiceApiClient: Marking invoice as paid');
+
+      final response = await dioClient.dio.patch(
+        '/invoice/markAsPaid/$invoiceId',
+      );
+
+      _log.info('InvoiceApiClient: Invoice marked as paid');
+      return Invoice.fromJson(response.data);
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe('InvoiceApiClient: Unexpected error: $e', e, stackTrace);
+      throw ApiException('Failed to mark invoice as paid');
+    }
+  }
+
+  Future<void> sendInvoice(String invoiceId) async {
+    try {
+      _log.info('InvoiceApiClient: Sending invoice');
+
+      await dioClient.dio.post(
+        '/coach/sendEmail',
+        data: {'invoiceId': invoiceId},
+      );
+
+      _log.info('InvoiceApiClient: Invoice sent successfully');
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe('InvoiceApiClient: Unexpected error: $e', e, stackTrace);
+      throw ApiException('Failed to send invoice');
+    }
+  }
+}
+
+class FreetimeApiClient {
+  final _log = Logger('FreetimeApiClient');
+
+  Future<FreetimeSlot> createFreetime(DateTime date) async {
+    try {
+      _log.info('FreetimeApiClient: Creating freetime');
+
+      final response = await dioClient.dio.post(
+        '/freetime-slots',
+        data: {'date': date.toIso8601String()},
+      );
+
+      _log.info('FreetimeApiClient: Freetime created successfully');
+      return FreetimeSlot.fromJson(response.data);
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe('FreetimeApiClient: Unexpected error: $e', e, stackTrace);
+      throw ApiException('Failed to create freetime');
+    }
+  }
+
+  Future<void> deleteFreetime(String freetimeId) async {
+    try {
+      _log.info('FreetimeApiClient: Deleting freetime');
+
+      await dioClient.dio.delete('/freetime-slots/$freetimeId');
+
+      _log.info('FreetimeApiClient: Freetime deleted successfully');
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe('FreetimeApiClient: Unexpected error: $e', e, stackTrace);
+      throw ApiException('Failed to delete freetime');
+    }
+  }
+
+  Future<List<FreetimeSlot>> getFreetimesByMonth(int year, int month) async {
+    try {
+      _log.info('FreetimeApiClient: Fetching freetimes');
+
+      final response = await dioClient.dio.get(
+        '/freetime-slots/month',
+        queryParameters: {'year': year, 'month': month, 'order': 'asc'},
+      );
+
+      _log.info('FreetimeApiClient: Freetimes fetched successfully');
+
+      final data = response.data['items'] as List<dynamic>;
+      return data.map((json) => FreetimeSlot.fromJson(json)).toList();
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe('FreetimeApiClient: Unexpected error: $e', e, stackTrace);
+      throw ApiException('Failed to fetch freetimes');
+    }
+  }
+}

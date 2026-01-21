@@ -50,6 +50,12 @@ dependencies:
   google_fonts: ^6.2.1
   freezed_annotation: ^2.4.4
   calendar_view: ^1.4.0
+  dio_cookie_manager: ^3.3.0
+  cookie_jar: ^4.0.8
+  path: ^1.9.1
+  path_provider: ^2.1.5
+  shimmer: ^3.0.0
+  table_calendar: ^3.2.0
 
 
 

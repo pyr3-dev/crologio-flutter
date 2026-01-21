@@ -50,6 +50,7 @@ class AuthApiClient {
     _log.info('AuthRepositoryRemote: User logging out.');
     try {
       getStorageService.setToken(null);
+      dioClient.clearCookies();
       getStorageService.removeUserData();
       getStorageService.deleteAll();
       Get.offAllNamed(AppRoutes.signIn);

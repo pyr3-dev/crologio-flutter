@@ -9,10 +9,10 @@ class LoginController extends GetxController {
 
   // Text controllers
   final TextEditingController emailController = TextEditingController(
-    // text: "alex@yopmail.com",
+    text: "jjustoe04@gmail.com",
   );
   final TextEditingController passwordController = TextEditingController(
-    // text: "alex@yopmail.com",
+    text: "123",
   );
   final isPasswordHidden = true.obs;
 
@@ -46,7 +46,7 @@ class LoginController extends GetxController {
 
       // Show success and navigate
       ShowCustomToast().showSuccessToast(description: "Login successful");
-      Get.toNamed(AppRoutes.dashboard);
+      Get.toNamed(AppRoutes.coachDashboard);
     } on ApiException catch (e) {
       _log.warning('SignInViewModel: Login failed: $e');
       errorMessage.value = e.toString();
