@@ -272,9 +272,9 @@ class WeeklyCalendar extends GetView<CoachDashboardController> {
       final selectedDate = controller.selectedDate.value;
       final hourSchedules = controller.getSchedulesForHour(selectedDate, hour);
       final freeTimes = controller.getFreetimesForHour(selectedDate, hour);
-      final now = DateTime.now().toLocal();
+      final now = DateTime.now();
       final isCurrentHour =
-          controller.isSameDay(selectedDate.toLocal(), now.toLocal()) &&
+          controller.isSameDay(selectedDate, now) &&
           now.hour == hour;
 
       Color backgroundColor;

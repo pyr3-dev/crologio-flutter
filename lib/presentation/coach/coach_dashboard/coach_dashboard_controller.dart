@@ -1,5 +1,6 @@
 // lib/presentation/coach_dashboard/coach_dashboard_controller.dart
 import 'package:crologio/models/dashboard/schedule_response.dart';
+import 'package:intl/intl.dart';
 
 import '../../../apis/dashboard_api_client.dart';
 import '../../../export.dart';
@@ -17,6 +18,7 @@ class CoachDashboardController extends GetxController {
   final isLoadingSchedules = false.obs;
   final isLoadingStats = false.obs;
   final isLoadingStudents = false.obs;
+  final isLoadingFreeTimes = false.obs;
   final errorMessage = ''.obs;
 
   // Data
@@ -45,8 +47,9 @@ class CoachDashboardController extends GetxController {
     await Future.wait([
       fetchSchedules(),
       fetchStudents(),
-      fetchVacations(),
+      // fetchVacations(),
       fetchStats(),
+      fetchFreeTimes(),
     ]);
   }
 
@@ -62,6 +65,27 @@ class CoachDashboardController extends GetxController {
       _log.severe('Error fetching schedules: $e');
       errorMessage.value = 'Failed to load schedules';
       ShowCustomToast().showErrorToast(description: 'Failed to load schedules');
+    } finally {
+      isLoadingSchedules.value = false;
+    }
+  }
+  Future<void> fetchFreeTimes() async {
+    try {
+      isLoadingFreeTimes.value = true;
+      errorMessage.value = '';
+
+      freeTimes.value = await freetimeApi.getFreetimesByMonth(
+        selectedDate.value.year,
+        selectedDate.value.month,
+      );
+
+      _log.info('Fetched ${freeTimes.length} free times');
+    } catch (e) {
+      _log.severe('Error fetching free times: $e');
+      errorMessage.value = 'Failed to load free times';
+      ShowCustomToast().showErrorToast(
+        description: 'Failed to load free times',
+      );
     } finally {
       isLoadingSchedules.value = false;
     }
@@ -150,35 +174,62 @@ class CoachDashboardController extends GetxController {
 
   int get todaySessionsCount {
     final today = DateTime.now();
-    return getSchedulesForDate(today).length;
+    final todaySchedules = getSchedulesForDate(today);
+    return getRealTotalHours(todaySchedules);
   }
-
-  int get weekSessionsCount {
+int get weekSessionsCount {
     final now = DateTime.now();
     final weekStart = now.subtract(Duration(days: now.weekday - 1));
     final weekEnd = weekStart.add(const Duration(days: 6));
 
-    return schedules.where((schedule) {
+    final weekSchedules = schedules.where((schedule) {
       return schedule.scheduledAt.isAfter(weekStart) &&
-          schedule.scheduledAt.isBefore(weekEnd);
-    }).length;
+          schedule.scheduledAt.isBefore(weekEnd.add(const Duration(days: 1)));
+    }).toList();
+
+    return getRealTotalHours(weekSchedules);
   }
 
-  int get monthSessionsCount {
-    final now = DateTime.now();
-    return schedules.where((schedule) {
-      return schedule.scheduledAt.month == now.month &&
-          schedule.scheduledAt.year == now.year;
-    }).length;
-  }
+
 
   int get upcomingSessionsCount {
     final now = DateTime.now();
-    return schedules.where((schedule) {
+    final upcomingSchedules = schedules.where((schedule) {
       return schedule.scheduledAt.isAfter(now);
-    }).length;
+    }).toList();
+
+    return getRealTotalHours(upcomingSchedules);
   }
 
+  // Helper method to count unique sessions (considering groups)
+  int getRealTotalHours(List<ScheduleResponse> scheduleList) {
+    final seenTimestamps = <String>{};
+
+    for (final schedule in scheduleList) {
+      final timestamp = DateFormat(
+        'yyyy-MM-dd-HH-mm',
+      ).format(schedule.scheduledAt);
+      seenTimestamps.add(timestamp);
+    }
+
+    return seenTimestamps.length;
+  }
+
+  // Add selected month state
+  final selectedMonth = DateTime.now().obs;
+
+  // Update this method to be dynamic
+  int getMonthSessionsCount(DateTime month) {
+    final monthSchedules = schedules.where((schedule) {
+      return schedule.scheduledAt.month == month.month &&
+          schedule.scheduledAt.year == month.year;
+    }).toList();
+
+    return getRealTotalHours(monthSchedules);
+  }
+
+  // Keep the existing getter for current month
+  int get monthSessionsCount => getMonthSessionsCount(DateTime.now());
   // Navigation
   void selectDate(DateTime date) {
     selectedDate.value = date;
@@ -198,6 +249,58 @@ class CoachDashboardController extends GetxController {
 
   void toggleTimeExpansion() {
     isTimeExpanded.value = !isTimeExpanded.value;
+  }
+
+  // Add selection state
+  final selectedScheduleIds = <String>[].obs;
+  final isSelectionMode = false.obs;
+
+  // Add selection methods
+  void toggleSelectionMode() {
+    isSelectionMode.value = !isSelectionMode.value;
+    if (!isSelectionMode.value) {
+      selectedScheduleIds.clear();
+    }
+  }
+
+  void toggleScheduleSelection(String scheduleId) {
+    if (selectedScheduleIds.contains(scheduleId)) {
+      selectedScheduleIds.remove(scheduleId);
+    } else {
+      selectedScheduleIds.add(scheduleId);
+    }
+  }
+
+  void selectAllSchedules(List<String> scheduleIds) {
+    selectedScheduleIds.value = scheduleIds;
+  }
+
+  void clearSelection() {
+    selectedScheduleIds.clear();
+    isSelectionMode.value = false;
+  }
+
+  Future<void> deleteSelectedSchedules() async {
+    if (selectedScheduleIds.isEmpty) return;
+
+    try {
+      ShowCustomToast().showSuccessToast(description: 'Deleting schedules...');
+
+      for (final scheduleId in selectedScheduleIds) {
+        await ScheduleApiClient().deleteSchedule(scheduleId);
+      }
+
+      await fetchSchedules();
+      clearSelection();
+
+      ShowCustomToast().showSuccessToast(
+        description: 'Schedules deleted successfully',
+      );
+    } catch (e) {
+      ShowCustomToast().showErrorToast(
+        description: 'Failed to delete schedules',
+      );
+    }
   }
 
   // Refresh all data

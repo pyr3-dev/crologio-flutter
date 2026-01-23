@@ -24,34 +24,80 @@ class ScheduleApiClient {
       throw ApiException('Failed to fetch schedules');
     }
   }
-
-  Future<ScheduleResponse> addSchedule({
+  // For single schedule
+  Future<ScheduleResponse> addSingleSchedule({
     required String coachId,
     required List<String> studentIds,
     required DateTime date,
-    required String timezone,
+    String? timezone,
   }) async {
     try {
-      _log.info('ScheduleApiClient: Adding schedule');
-
+      _log.info('ScheduleApiClient: Adding single schedule');
+      
       final response = await dioClient.dio.post(
         '/coach/addSchedule',
         data: {
           'coachId': coachId,
-          'studentId': studentIds,
+          'studentId': studentIds, // singular field name
           'date': date.toIso8601String(),
-          'timezone': timezone,
+          'timezone': timezone ?? DateTime.now().toLocal().timeZoneName,
         },
       );
 
-      _log.info('ScheduleApiClient: Schedule added successfully');
-      return ScheduleResponse.fromJson(response.data['data']);
+      final List dataList = response.data['data'] as List;
+      if (dataList.isEmpty) {
+        throw ApiException('No schedule returned from server');
+      }
+
+      final scheduleJson = dataList.first['schedule'] as Map<String, dynamic>;
+      return ScheduleResponse.fromJson(scheduleJson);
     } on DioException catch (e) {
       handleDioError(e);
       rethrow;
-    } catch (e, stackTrace) {
-      _log.severe('ScheduleApiClient: Unexpected error: $e', e, stackTrace);
-      throw ApiException('Failed to add schedule');
+    }
+  }
+
+  // For recurring schedule
+  Future<List<ScheduleResponse>> addRecurringSchedule({
+    required String coachId,
+    required List<String> studentIds,
+    required DateTime startDate,
+    required DateTime endDate,
+    required int hour,
+    String? timezone,
+  }) async {
+    try {
+      _log.info('ScheduleApiClient: Adding recurring schedule');
+
+      final response = await dioClient.dio.post(
+        '/coach/addSchedules', // different endpoint
+        data: {
+          'coachId': coachId,
+          'studentIds': studentIds, // plural field name
+          'startDate': startDate.toIso8601String(),
+          'endDate': endDate.toIso8601String(),
+          'hour': hour,
+          'timezone': timezone ?? DateTime.now().toLocal().timeZoneName,
+        },
+      );
+      
+      final List dataList = response.data['data'] as List;
+      if (dataList.isEmpty) {
+        throw ApiException('No schedules returned from server');
+      }
+
+      // Convert all schedules in the batch
+      return dataList
+          .map(
+            (item) => ScheduleResponse.fromJson(
+              item['schedule'] as Map<String, dynamic>,
+            ),
+          )
+          .toList();
+      
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
     }
   }
 
