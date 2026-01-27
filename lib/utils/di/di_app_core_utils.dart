@@ -1,4 +1,4 @@
-import 'package:crologio/apis/dashboard_api_client.dart';
+
 
 import '../../export.dart';
 
@@ -14,10 +14,10 @@ Future<void> initDependenciesAppCoreUtils() async {
     return client;
   });
   getIt.registerLazySingleton<AuthApiClient>(() => AuthApiClient());
-  // getIt.registerLazySingleton<DashboardApiClient>(() => DashboardApiClient());
+  getIt.registerLazySingleton<CoachDashboardApiClient>(() => CoachDashboardApiClient());
 }
 
 GetStorageService get getStorageService => GetIt.I.get<GetStorageService>();
 DioClient get dioClient => GetIt.I.get<DioClient>();
 AuthApiClient get authApiClient => GetIt.I.get<AuthApiClient>();
-// DashboardApiClient get dashboardApiClient => GetIt.I.get<DashboardApiClient>();
+CoachDashboardApiClient get coachDashboardApiClient => GetIt.I.get<CoachDashboardApiClient>();

@@ -119,7 +119,7 @@ class CourtBookScreen extends GetView<CourtBookController> {
                 BoxShadow(
                   blurRadius: 18,
                   offset: const Offset(0, 8),
-                  color: Colors.black.withOpacity(0.06),
+                  color: Colors.black.withValues(alpha: 0.06),
                 ),
               ],
             ),
@@ -309,7 +309,7 @@ class CourtBookScreen extends GetView<CourtBookController> {
                   ),
                   icon: CircleAvatar(
                     radius: 12,
-                    backgroundColor: Colors.white.withOpacity(0.25),
+                    backgroundColor: Colors.white.withValues(alpha: 0.25),
                     child: Icon(
                       Icons.check_circle,
                       size: 16,

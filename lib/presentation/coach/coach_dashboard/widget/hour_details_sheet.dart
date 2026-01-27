@@ -1,9 +1,9 @@
 import 'package:crologio/models/dashboard/schedule_response.dart';
-import 'package:crologio/widgets/schedule_action_dialog.dart';
-import '../../../../apis/dashboard_api_client.dart';
+import 'package:crologio/presentation/coach/coach_dashboard/widget/schedule_action_dialog.dart';
 import '../../../../export.dart';
-import '../../../../widgets/schedule_card.dart';
+import 'schedule_card.dart';
 import 'add_schedule_dialog.dart';
+import 'empty_widgets.dart';
 
 class HourDetailsSheet extends GetView<CoachDashboardController> {
   final int hour;
@@ -23,9 +23,11 @@ class HourDetailsSheet extends GetView<CoachDashboardController> {
   Widget build(BuildContext context) {
     return Container(
       constraints: BoxConstraints(maxHeight: Get.height * 0.85),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: CrologioTheme.surfaceColor,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.r24),
+        ),
       ),
       child: Column(
         children: [
@@ -33,11 +35,7 @@ class HourDetailsSheet extends GetView<CoachDashboardController> {
           _buildHeader(context),
           const Divider(height: 1),
           _buildSelectionControls(),
-          Expanded(
-            child: schedules.isEmpty
-                ? _buildEmptyState()
-                : _buildSchedulesList(),
-          ),
+          Expanded(child: _buildContent(context)),
           _buildActionButtons(context),
         ],
       ),
@@ -46,48 +44,53 @@ class HourDetailsSheet extends GetView<CoachDashboardController> {
 
   Widget _buildHandle() {
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 12),
+      margin: EdgeInsets.symmetric(vertical: Insets.i12),
       width: 50,
       height: 5,
       decoration: BoxDecoration(
-        color: Colors.grey.shade300,
-        borderRadius: BorderRadius.circular(10),
+        color: CrologioTheme.outlineVariantColor,
+        borderRadius: BorderRadius.circular(AppRadius.r10),
       ),
     );
   }
 
   Widget _buildHeader(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+      padding: EdgeInsets.fromLTRB(
+        Insets.i20,
+        Insets.i8,
+        Insets.i20,
+        Insets.i16,
+      ),
       child: Row(
         children: [
           Obx(() {
             if (controller.isSelectionMode.value) {
               return Container(
                 decoration: BoxDecoration(
-                  color: Colors.red.shade50,
+                  color: CrologioTheme.errorColor.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  icon: Icon(Icons.close, color: Colors.red.shade700),
+                  icon: Icon(Icons.close, color: CrologioTheme.errorColor),
                   onPressed: () => controller.clearSelection(),
                 ),
               );
             }
             return Container(
-              padding: const EdgeInsets.all(10),
+              padding: EdgeInsets.all(Insets.i10),
               decoration: BoxDecoration(
-                color: const Color(0xFF0284C7).withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
+                color: CrologioTheme.primaryContainerColor,
+                borderRadius: BorderRadius.circular(AppRadius.r12),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.access_time,
-                color: Color(0xFF0284C7),
+                color: CrologioTheme.primaryColor,
                 size: 24,
               ),
             );
           }),
-          const SizedBox(width: 16),
+          SizedBox(width: Insets.i16),
           Expanded(
             child: Obx(() {
               if (controller.isSelectionMode.value) {
@@ -96,50 +99,76 @@ class HourDetailsSheet extends GetView<CoachDashboardController> {
                   children: [
                     Text(
                       '${controller.selectedScheduleIds.length} selected',
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: CrologioTheme.headlineSmall,
                     ),
                     Text(
                       'Tap to select/deselect',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey.shade600,
+                      style: CrologioTheme.bodySmall.copyWith(
+                        color: CrologioTheme.onSurfaceVariantColor,
                       ),
                     ),
                   ],
                 );
               }
+
+              // Re-fetch schedules to get updated data
+              final updatedSchedules = controller.getSchedulesForHour(
+                date,
+                hour,
+              );
+
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     '${hour.toString().padLeft(2, '0')}:00',
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: CrologioTheme.headlineSmall,
                   ),
                   Text(
-                    '${schedules.length} session${schedules.length != 1 ? 's' : ''}',
-                    style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+                    '${updatedSchedules.length} session${updatedSchedules.length != 1 ? 's' : ''}',
+                    style: CrologioTheme.bodySmall.copyWith(
+                      color: CrologioTheme.onSurfaceVariantColor,
+                    ),
                   ),
                 ],
               );
             }),
           ),
           Obx(() {
+            final isBatchDeleting = controller.isScheduleActioning(
+              'batch-delete',
+            );
+
             if (controller.isSelectionMode.value) {
               return Container(
                 decoration: BoxDecoration(
-                  color: Colors.red,
-                  borderRadius: BorderRadius.circular(12),
+                  color: CrologioTheme.errorColor,
+                  borderRadius: BorderRadius.circular(AppRadius.r12),
                 ),
-                child: IconButton(
-                  icon: const Icon(Icons.delete_sweep, color: Colors.white),
-                  onPressed: () => _deleteSelected(context),
-                ),
+                child: isBatchDeleting
+                    ? SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: Center(
+                          child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                CrologioTheme.onErrorColor,
+                              ),
+                            ),
+                          ),
+                        ),
+                      )
+                    : IconButton(
+                        icon: const Icon(
+                          Icons.delete_sweep,
+                          color: Colors.white,
+                        ),
+                        onPressed: () => _deleteSelected(context),
+                      ),
               );
             }
             return IconButton(
@@ -153,112 +182,90 @@ class HourDetailsSheet extends GetView<CoachDashboardController> {
   }
 
   Widget _buildSelectionControls() {
-    if (schedules.isEmpty || !controller.isSelectionMode.value) {
-      return const SizedBox.shrink();
-    }
+    return Obx(() {
+      final updatedSchedules = controller.getSchedulesForHour(date, hour);
+      if (updatedSchedules.isEmpty || !controller.isSelectionMode.value) {
+        return const SizedBox.shrink();
+      }
 
-    final allSelected = schedules.every(
-      (s) => controller.selectedScheduleIds.contains(s.id),
-    );
+      final allSelected = updatedSchedules.every(
+        (s) => controller.selectedScheduleIds.contains(s.id),
+      );
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            const Color(0xFF0284C7).withOpacity(0.05),
-            const Color(0xFF02C7A8).withOpacity(0.05),
-          ],
+      return Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: Insets.i20,
+          vertical: Insets.i12,
+        ),
+        decoration: BoxDecoration(
+          color: CrologioTheme.primaryContainerColor.withValues(alpha: 0.5),
+          border: Border(
+            bottom: BorderSide(color: CrologioTheme.outlineVariantColor),
           ),
-        border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
-      ),
-      child: Row(
-        children: [
-          Checkbox(
-            value: allSelected,
-            onChanged: (value) {
-              if (value == true) {
-                controller.selectAllSchedules(
-                  schedules.map((s) => s.id).toList(),
-                );
-              } else {
-                controller.clearSelection();
-              }
-            },
-            activeColor: const Color(0xFF0284C7),
-          ),
-          const SizedBox(width: 8),
-          const Text(
-            'Select All',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
-          const Spacer(),
-          if (controller.selectedScheduleIds.isNotEmpty)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6,
-                ),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0284C7),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                '${controller.selectedScheduleIds.length} / ${schedules.length}',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-    
-  }
-
-  Widget _buildSchedulesList() {
-    return ListView.separated(
-      padding: const EdgeInsets.all(20),
-      itemCount: schedules.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 14),
-      itemBuilder: (context, index) => ScheduleCard(schedule: schedules[index]),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(48),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        ),
+        child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade100,
-                shape: BoxShape.circle,
+            Checkbox(
+              value: allSelected,
+              onChanged: (value) {
+                if (value == true) {
+                  controller.selectAllSchedules(
+                    updatedSchedules.map((s) => s.id).toList(),
+                  );
+                } else {
+                  controller.clearSelection();
+                }
+              },
+              activeColor: CrologioTheme.primaryColor,
+            ),
+            SizedBox(width: Insets.i8),
+            Text('Select All', style: CrologioTheme.titleMedium),
+            const Spacer(),
+            if (controller.selectedScheduleIds.isNotEmpty)
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: Insets.i12,
+                  vertical: Insets.i6,
+                ),
+                decoration: BoxDecoration(
+                  color: CrologioTheme.primaryColor,
+                  borderRadius: BorderRadius.circular(AppRadius.r20),
+                ),
+                child: Text(
+                  '${controller.selectedScheduleIds.length} / ${updatedSchedules.length}',
+                  style: CrologioTheme.labelSmall.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
-              child: Icon(
-                Icons.event_busy,
-                size: 64,
-                color: Colors.grey.shade400,
-              ),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'No Sessions Scheduled',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Add a schedule or mark as free time',
-              style: TextStyle(fontSize: 15, color: Colors.grey.shade600),
-              textAlign: TextAlign.center,
-            ),
           ],
         ),
-      ),
-    );
+      );
+    });
+  }
+
+  Widget _buildContent(BuildContext context) {
+    return Obx(() {
+      final updatedSchedules = controller.getSchedulesForHour(date, hour);
+
+      if (updatedSchedules.isEmpty) {
+        return EmptyStateWidget(
+          icon: Icons.event_busy,
+
+          title: 'No Sessions Scheduled',
+          description: 'Add a schedule or mark as free time',
+        );
+      }
+
+      return ListView.separated(
+        padding: EdgeInsets.all(Insets.i20),
+        itemCount: updatedSchedules.length,
+        separatorBuilder: (context, index) => SizedBox(height: Insets.i14),
+        itemBuilder: (context, index) =>
+            ScheduleCard(schedule: updatedSchedules[index]),
+      );
+    });
   }
 
   Widget _buildActionButtons(BuildContext context) {
@@ -269,67 +276,52 @@ class HourDetailsSheet extends GetView<CoachDashboardController> {
       hour,
     ).isBefore(DateTime.now());
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        border: Border(top: BorderSide(color: Colors.grey.shade200)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: () {
-                Navigator.pop(context);
-                _showAddScheduleDialog(context);
-              },
-              icon: const Icon(Icons.add),
-              label: const Text('Add Schedule'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF0284C7),
-                side: const BorderSide(color: Color(0xFF0284C7)),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+    return Obx(() {
+      final updatedFreeTimes = controller.getFreetimesForHour(date, hour);
+      final hasFreetime = updatedFreeTimes.isNotEmpty;
+
+      return Container(
+        padding: EdgeInsets.all(Insets.i20),
+        child: Row(
+          children: [
+            Expanded(
+              child: SecondaryButton(
+                text: "Add Schedule",
+                icon: Icons.add,
+                onPressed: () {
+                  Navigator.pop(context);
+                  _showAddScheduleDialog(context);
+                },
               ),
             ),
-          ),
-          if (!isPastTime) ...[
-            const SizedBox(width: 12),
-            Expanded(
-              child: freeTimes.isEmpty
-                  ? OutlinedButton.icon(
-                      onPressed: () => _addFreetime(context),
-                      icon: const Icon(Icons.event_available),
-                      label: const Text('Freetime'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.yellow.shade700,
-                        side: BorderSide(color: Colors.yellow.shade700),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+
+            // --- FREETIME ACTION ---
+            if (!isPastTime || hasFreetime) ...[
+              SizedBox(width: Insets.i12),
+              Expanded(
+                child: hasFreetime
+                    ? SecondaryButton(
+                        text: "Remove",
+                        isLoading: controller.isPerformingAction.value,
+                        icon: Icons.event_busy,
+                        borderColor: CrologioTheme.errorColor,
+                        onPressed: () => _removeFreetime(context),
+                      )
+                    : SecondaryButton(
+                        text: "Freetime",
+                        isLoading: controller.isPerformingAction.value,
+                        icon: Icons.event_available,
+                        borderColor: CrologioTheme.warningColor,
+                        onPressed: isPastTime
+                            ? null // block add in past
+                            : () => _addFreetime(context),
                       ),
-                    )
-                  : OutlinedButton.icon(
-                      onPressed: () => _removeFreetime(context),
-                      icon: const Icon(Icons.event_busy),
-                      label: const Text('Remove'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.red,
-                        side: const BorderSide(color: Colors.red),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-            ),
+              ),
+            ],
           ],
-        ],
-      ),
-    );
+        ),
+      );
+    });
   }
 
   void _showAddScheduleDialog(BuildContext context) {
@@ -341,15 +333,12 @@ class HourDetailsSheet extends GetView<CoachDashboardController> {
   }
 
   Future<void> _addFreetime(BuildContext context) async {
-    try {
-      ShowCustomToast().showSuccessToast(description: 'Adding free time...');
-      final dateTime = DateTime(date.year, date.month, date.day, hour).toUtc();
-      await FreetimeApiClient().createFreetime(dateTime);
-      await controller.fetchFreeTimes();
-      Navigator.pop(context);
-      ShowCustomToast().showSuccessToast(description: 'Free time added');
-    } catch (e) {
-      ShowCustomToast().showErrorToast(description: 'Failed to add free time');
+    final success = await controller.addFreetime(
+      DateTime(date.year, date.month, date.day, hour).toUtc(),
+    );
+    if (success && context.mounted) {
+      // Controller updates freeTimes automatically via Obx
+      // No need to close, UI will update
     }
   }
 
@@ -361,16 +350,13 @@ class HourDetailsSheet extends GetView<CoachDashboardController> {
     );
 
     if (confirmed == true) {
-      try {
-        ShowCustomToast().showSuccessToast(description: 'Removing...');
-        for (final freetime in freeTimes) {
-          await FreetimeApiClient().deleteFreetime(freetime.id);
+      for (final freetime in controller.getFreetimesForHour(date, hour)) {
+        final success = await controller.removeFreetime(freetime.id);
+        if (success && context.mounted) {
+          // Controller updates freeTimes automatically via Obx
+          // No need to close, UI will update
+          break;
         }
-        await controller.fetchFreeTimes();
-        Navigator.pop(context);
-        ShowCustomToast().showSuccessToast(description: 'Free time removed');
-      } catch (e) {
-        ShowCustomToast().showErrorToast(description: 'Failed to remove');
       }
     }
   }
@@ -385,8 +371,10 @@ class HourDetailsSheet extends GetView<CoachDashboardController> {
     );
 
     if (confirmed == true) {
-      await controller.deleteSelectedSchedules();
-      Navigator.pop(context);
+      final success = await controller.deleteSelectedSchedules();
+      if (success && context.mounted) {
+        Navigator.pop(context);
+      }
     }
   }
 }

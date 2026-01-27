@@ -1,18 +1,11 @@
-// lib/presentation/coach_dashboard/coach_dashboard_controller.dart
 import 'package:crologio/models/dashboard/schedule_response.dart';
 import 'package:intl/intl.dart';
-
-import '../../../apis/dashboard_api_client.dart';
 import '../../../export.dart';
 
 class CoachDashboardController extends GetxController {
   final _log = Logger('CoachDashboardController');
 
-  // API Clients
-  final scheduleApi = ScheduleApiClient();
-  final studentApi = StudentApiClient();
-  final invoiceApi = InvoiceApiClient();
-  final freetimeApi = FreetimeApiClient();
+
 
   // Loading states
   final isLoadingSchedules = false.obs;
@@ -20,6 +13,11 @@ class CoachDashboardController extends GetxController {
   final isLoadingStudents = false.obs;
   final isLoadingFreeTimes = false.obs;
   final errorMessage = ''.obs;
+  final isPerformingAction = false.obs;
+
+  // Action tracking - tracks which specific schedule is being acted upon
+  final actioningScheduleId = Rx<String?>(null);
+  final Rx<String> currentAction = Rx<String>('');
 
   // Data
   final schedules = <ScheduleResponse>[].obs;
@@ -47,7 +45,6 @@ class CoachDashboardController extends GetxController {
     await Future.wait([
       fetchSchedules(),
       fetchStudents(),
-      // fetchVacations(),
       fetchStats(),
       fetchFreeTimes(),
     ]);
@@ -58,8 +55,7 @@ class CoachDashboardController extends GetxController {
       isLoadingSchedules.value = true;
       errorMessage.value = '';
 
-      schedules.value = await scheduleApi.getSchedules();
-
+      schedules.value = await coachDashboardApiClient.getSchedules();
       _log.info('Fetched ${schedules.length} schedules');
     } catch (e) {
       _log.severe('Error fetching schedules: $e');
@@ -69,12 +65,58 @@ class CoachDashboardController extends GetxController {
       isLoadingSchedules.value = false;
     }
   }
+
+  Future<bool> addSchedule({
+    required String coachId,
+    required List<String> studentIds,
+    required DateTime date,
+    required int hour,
+    required bool isRecurring,
+    DateTime? endDate,
+  }) async {
+    try {
+      isPerformingAction.value = true;
+
+      if (isRecurring && endDate != null) {
+        await coachDashboardApiClient.addRecurringSchedule(
+          coachId: coachId,
+          studentIds: studentIds,
+          startDate: date,
+          endDate: endDate,
+          hour: hour,
+          timezone: DateTime.now().toLocal().timeZoneName,
+        );
+      } else {
+        await coachDashboardApiClient.addSingleSchedule(
+          coachId: coachId,
+          studentIds: studentIds,
+          date: date,
+          timezone: DateTime.now().toLocal().timeZoneName,
+        );
+      }
+
+      await fetchSchedules();
+
+      ShowCustomToast().showSuccessToast(
+        description:
+            '${isRecurring ? 'Recurring schedule' : 'Schedule'} added successfully',
+      );
+      return true;
+    } catch (e) {
+      _log.severe('Error adding schedule: $e');
+      ShowCustomToast().showErrorToast(description: 'Failed to add schedule');
+      return false;
+    } finally {
+      isPerformingAction.value = false;
+    }
+  }
+
   Future<void> fetchFreeTimes() async {
     try {
       isLoadingFreeTimes.value = true;
       errorMessage.value = '';
 
-      freeTimes.value = await freetimeApi.getFreetimesByMonth(
+      freeTimes.value = await coachDashboardApiClient.getFreetimesByMonth(
         selectedDate.value.year,
         selectedDate.value.month,
       );
@@ -87,14 +129,14 @@ class CoachDashboardController extends GetxController {
         description: 'Failed to load free times',
       );
     } finally {
-      isLoadingSchedules.value = false;
+      isLoadingFreeTimes.value = false;
     }
   }
 
   Future<void> fetchStudents() async {
     try {
       isLoadingStudents.value = true;
-      students.value = await studentApi.getStudents();
+      students.value = await coachDashboardApiClient.getStudents();
 
       _log.info('Fetched ${students.length} students');
     } catch (e) {
@@ -105,21 +147,12 @@ class CoachDashboardController extends GetxController {
     }
   }
 
-  Future<void> fetchVacations() async {
-    try {
-      vacations.value = await scheduleApi.getVacations();
-      _log.info('Fetched ${vacations.length} vacations');
-    } catch (e) {
-      _log.severe('Error fetching vacations: $e');
-    }
-  }
-
   Future<void> fetchStats() async {
     try {
       isLoadingStats.value = true;
       final userId = getStorageService.getUserData()?.id;
       if (userId != null) {
-        stats.value = await studentApi.getSummary(userId);
+        stats.value = await coachDashboardApiClient.getSummary(userId);
       }
     } catch (e) {
       _log.severe('Error fetching stats: $e');
@@ -177,7 +210,8 @@ class CoachDashboardController extends GetxController {
     final todaySchedules = getSchedulesForDate(today);
     return getRealTotalHours(todaySchedules);
   }
-int get weekSessionsCount {
+
+  int get weekSessionsCount {
     final now = DateTime.now();
     final weekStart = now.subtract(Duration(days: now.weekday - 1));
     final weekEnd = weekStart.add(const Duration(days: 6));
@@ -190,8 +224,6 @@ int get weekSessionsCount {
     return getRealTotalHours(weekSchedules);
   }
 
-
-
   int get upcomingSessionsCount {
     final now = DateTime.now();
     final upcomingSchedules = schedules.where((schedule) {
@@ -201,7 +233,6 @@ int get weekSessionsCount {
     return getRealTotalHours(upcomingSchedules);
   }
 
-  // Helper method to count unique sessions (considering groups)
   int getRealTotalHours(List<ScheduleResponse> scheduleList) {
     final seenTimestamps = <String>{};
 
@@ -215,10 +246,8 @@ int get weekSessionsCount {
     return seenTimestamps.length;
   }
 
-  // Add selected month state
   final selectedMonth = DateTime.now().obs;
 
-  // Update this method to be dynamic
   int getMonthSessionsCount(DateTime month) {
     final monthSchedules = schedules.where((schedule) {
       return schedule.scheduledAt.month == month.month &&
@@ -228,8 +257,8 @@ int get weekSessionsCount {
     return getRealTotalHours(monthSchedules);
   }
 
-  // Keep the existing getter for current month
   int get monthSessionsCount => getMonthSessionsCount(DateTime.now());
+
   // Navigation
   void selectDate(DateTime date) {
     selectedDate.value = date;
@@ -251,11 +280,10 @@ int get weekSessionsCount {
     isTimeExpanded.value = !isTimeExpanded.value;
   }
 
-  // Add selection state
+  // Selection state
   final selectedScheduleIds = <String>[].obs;
   final isSelectionMode = false.obs;
 
-  // Add selection methods
   void toggleSelectionMode() {
     isSelectionMode.value = !isSelectionMode.value;
     if (!isSelectionMode.value) {
@@ -280,26 +308,184 @@ int get weekSessionsCount {
     isSelectionMode.value = false;
   }
 
-  Future<void> deleteSelectedSchedules() async {
-    if (selectedScheduleIds.isEmpty) return;
+  // Check if a specific schedule is being acted upon
+  bool isScheduleActioning(String scheduleId) {
+    return actioningScheduleId.value == scheduleId;
+  }
+
+  // Check if any action is in progress
+  bool get isAnyActionInProgress => actioningScheduleId.value != null;
+
+  // Action: Create Invoice
+  Future<bool> createInvoiceForSchedule(String scheduleId) async {
+    try {
+      actioningScheduleId.value = scheduleId;
+      currentAction.value = 'Creating invoice...';
+
+      await coachDashboardApiClient.createInvoiceForSchedule(scheduleId);
+      await fetchSchedules();
+      fetchStats();
+      ShowCustomToast().showSuccessToast(
+        description: 'Invoice created successfully',
+      );
+      return true;
+    } catch (e) {
+      _log.severe('Error creating invoice: $e');
+      ShowCustomToast().showErrorToast(description: 'Failed to create invoice');
+      return false;
+    } finally {
+      actioningScheduleId.value = null;
+      currentAction.value = '';
+    }
+  }
+
+  // Action: Send Invoice
+  Future<bool> sendInvoice(String invoiceId, String scheduleId) async {
+    try {
+      actioningScheduleId.value = scheduleId;
+      currentAction.value = 'Sending invoice...';
+
+      await coachDashboardApiClient.sendInvoice(invoiceId);
+      await fetchSchedules();
+      fetchStats();
+
+      ShowCustomToast().showSuccessToast(
+        description: 'Invoice sent successfully',
+      );
+      return true;
+    } catch (e) {
+      _log.severe('Error sending invoice: $e');
+      ShowCustomToast().showErrorToast(description: 'Failed to send invoice');
+      return false;
+    } finally {
+      actioningScheduleId.value = null;
+      currentAction.value = '';
+    }
+  }
+
+  // Action: Mark Invoice as Paid
+  Future<bool> markInvoiceAsPaid(String invoiceId, String scheduleId) async {
+    try {
+      actioningScheduleId.value = scheduleId;
+      currentAction.value = 'Marking as paid...';
+
+      await coachDashboardApiClient.markAsPaid(invoiceId);
+      await fetchSchedules();
+      fetchStats();
+      ShowCustomToast().showSuccessToast(description: 'Invoice marked as paid');
+      return true;
+    } catch (e) {
+      _log.severe('Error marking invoice as paid: $e');
+      ShowCustomToast().showErrorToast(description: 'Failed to mark as paid');
+      return false;
+    } finally {
+      actioningScheduleId.value = null;
+      currentAction.value = '';
+    }
+  }
+
+  // Action: Delete Single Schedule
+  Future<bool> deleteSchedule(String scheduleId) async {
+    try {
+      actioningScheduleId.value = scheduleId;
+      currentAction.value = 'Deleting schedule...';
+
+      await coachDashboardApiClient.deleteSchedule(scheduleId);
+      await fetchSchedules();
+      fetchStats();
+      ShowCustomToast().showSuccessToast(
+        description: 'Schedule deleted successfully',
+      );
+      return true;
+    } catch (e) {
+      _log.severe('Error deleting schedule: $e');
+      ShowCustomToast().showErrorToast(
+        description: 'Failed to delete schedule',
+      );
+      return false;
+    } finally {
+      actioningScheduleId.value = null;
+      currentAction.value = '';
+    }
+  }
+
+  // Action: Delete Multiple Schedules
+  Future<bool> deleteSelectedSchedules() async {
+    if (selectedScheduleIds.isEmpty) return false;
 
     try {
-      ShowCustomToast().showSuccessToast(description: 'Deleting schedules...');
+      actioningScheduleId.value = 'batch-delete';
+      currentAction.value = 'Deleting schedules...';
 
       for (final scheduleId in selectedScheduleIds) {
-        await ScheduleApiClient().deleteSchedule(scheduleId);
+        await coachDashboardApiClient.deleteSchedule(scheduleId);
       }
 
       await fetchSchedules();
       clearSelection();
-
+fetchStats();
       ShowCustomToast().showSuccessToast(
         description: 'Schedules deleted successfully',
       );
+      return true;
     } catch (e) {
+      _log.severe('Error deleting schedules: $e');
       ShowCustomToast().showErrorToast(
         description: 'Failed to delete schedules',
       );
+      return false;
+    } finally {
+      actioningScheduleId.value = null;
+      currentAction.value = '';
+    }
+  }
+
+  // Action: Add Freetime
+  Future<bool> addFreetime(DateTime dateTime) async {
+    try {
+      isPerformingAction.value = true;
+      final freetimeKey = 'freetime-${dateTime.toString()}';
+      actioningScheduleId.value = freetimeKey;
+      currentAction.value = 'Adding free time...';
+
+      await coachDashboardApiClient.createFreetime(dateTime);
+      await fetchFreeTimes();
+
+      ShowCustomToast().showSuccessToast(description: 'Free time added');
+      return true;
+    } catch (e) {
+      _log.severe('Error adding free time: $e');
+      ShowCustomToast().showErrorToast(description: 'Failed to add free time');
+      return false;
+    } finally {
+      actioningScheduleId.value = null;
+      currentAction.value = '';
+      isPerformingAction.value = false;
+    }
+  }
+
+  // Action: Remove Freetime
+  Future<bool> removeFreetime(String freetimeId) async {
+    try {
+      isPerformingAction.value = true;
+      actioningScheduleId.value = freetimeId;
+      currentAction.value = 'Removing free time...';
+
+      await coachDashboardApiClient.deleteFreetime(freetimeId);
+      await fetchFreeTimes();
+
+      ShowCustomToast().showSuccessToast(description: 'Free time removed');
+      return true;
+    } catch (e) {
+      _log.severe('Error removing free time: $e');
+      ShowCustomToast().showErrorToast(
+        description: 'Failed to remove free time',
+      );
+      return false;
+    } finally {
+      actioningScheduleId.value = null;
+      isPerformingAction.value = false;
+      currentAction.value = '';
     }
   }
 
@@ -328,7 +514,7 @@ int get weekSessionsCount {
   Color getStudentColor(String studentId) {
     final student = getStudentById(studentId);
     if (student?.trainingColor == null) {
-      return const Color(0xFF02C7A8);
+      return CrologioTheme.primaryColor;
     }
     return Color(int.parse(student!.trainingColor!.replaceFirst('#', '0xFF')));
   }
@@ -338,7 +524,9 @@ int get weekSessionsCount {
     showMenu<String>(
       context: Get.context!,
       position: RelativeRect.fromLTRB(tapPosition.dx, tapPosition.dy, 16, 0),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.r12),
+      ),
       items: <PopupMenuEntry<String>>[
         _menuItem(
           icon: Icons.notifications,
@@ -363,10 +551,10 @@ int get weekSessionsCount {
         PopupMenuItem<String>(
           value: 'logout',
           child: Row(
-            children: const [
-              Icon(Icons.logout, color: Colors.red),
-              SizedBox(width: 12),
-              Text('Logout', style: TextStyle(color: Colors.red)),
+            children: [
+              Icon(Icons.logout, color: CrologioTheme.errorColor),
+              SizedBox(width: Insets.i12),
+              Text('Logout', style: TextStyle(color: CrologioTheme.errorColor)),
             ],
           ),
         ),
@@ -387,26 +575,28 @@ int get weekSessionsCount {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              Icon(icon, color: Colors.black),
+              Icon(icon, color: CrologioTheme.onSurfaceColor),
               if (badge != null && badge > 0)
                 Positioned(
                   right: -6,
                   top: -6,
                   child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: Colors.red,
+                    padding: EdgeInsets.all(Insets.i4),
+                    decoration: BoxDecoration(
+                      color: CrologioTheme.errorColor,
                       shape: BoxShape.circle,
                     ),
                     child: Text(
                       badge.toString(),
-                      style: const TextStyle(color: Colors.white, fontSize: 10),
+                      style: CrologioTheme.labelSmall.copyWith(
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: Insets.i12),
           Text(text),
         ],
       ),
@@ -416,16 +606,12 @@ int get weekSessionsCount {
   void _handleMenuAction(dynamic value) {
     switch (value) {
       case 'notifications':
-        // Navigate to notifications
         break;
       case 'messages':
-        // Navigate to messages
         break;
       case 'profile':
-        // Navigate to profile
         break;
       case 'invoices':
-        // Navigate to invoices
         break;
       case 'logout':
         _logout();

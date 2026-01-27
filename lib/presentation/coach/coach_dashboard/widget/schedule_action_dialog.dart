@@ -10,42 +10,57 @@ class ScheduleActionDialog {
     return showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.r20),
+        ),
         title: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: EdgeInsets.all(Insets.i8),
               decoration: BoxDecoration(
-                color: Colors.red.shade50,
-                borderRadius: BorderRadius.circular(10),
+                color: CrologioTheme.errorColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(AppRadius.r10),
               ),
               child: Icon(
                 Icons.delete_forever,
-                color: Colors.red.shade700,
+                color: CrologioTheme.errorColor,
                 size: 24,
               ),
             ),
-            const SizedBox(width: 12),
-            Text(title, style: const TextStyle(fontSize: 18)),
+            SizedBox(width: Insets.i12),
+            Text(title, style: CrologioTheme.titleLarge),
           ],
         ),
-        content: Text(message),
+        content: Text(message, style: CrologioTheme.bodyMedium),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(
+              'Cancel',
+              style: CrologioTheme.labelLarge.copyWith(
+                color: CrologioTheme.primaryColor,
+              ),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+              backgroundColor: CrologioTheme.errorColor,
+              foregroundColor: CrologioTheme.onErrorColor,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.r10),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              padding: EdgeInsets.symmetric(
+                horizontal: Insets.i24,
+                vertical: Insets.i12,
+              ),
             ),
-            child: const Text('Delete'),
+            child: Text(
+              'Delete',
+              style: CrologioTheme.labelLarge.copyWith(
+                color: CrologioTheme.onErrorColor,
+              ),
+            ),
           ),
         ],
       ),
@@ -58,37 +73,39 @@ class ScheduleActionDialog {
   }) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.r20),
+        ),
       ),
       builder: (context) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              margin: const EdgeInsets.symmetric(vertical: 12),
+              margin: EdgeInsets.symmetric(vertical: Insets.i12),
               width: 50,
               height: 5,
               decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(10),
+                color: CrologioTheme.outlineVariantColor,
+                borderRadius: BorderRadius.circular(AppRadius.r10),
               ),
             ),
             ...actions.map(
               (action) => ListTile(
                 leading: Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: EdgeInsets.all(Insets.i8),
                   decoration: BoxDecoration(
-                    color: action.color.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(10),
+                    color: action.color.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(AppRadius.r10),
                   ),
                   child: Icon(action.icon, color: action.color, size: 22),
                 ),
                 title: Text(
                   action.label,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
+                  style: CrologioTheme.titleMedium.copyWith(
                     color: action.color,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 onTap: () {
@@ -97,7 +114,7 @@ class ScheduleActionDialog {
                 },
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: Insets.i16),
           ],
         ),
       ),

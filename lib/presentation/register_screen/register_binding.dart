@@ -1,5 +1,4 @@
 import '../../export.dart';
-import 'register_controller.dart';
 
 class RegisterBinding extends Bindings {
   @override

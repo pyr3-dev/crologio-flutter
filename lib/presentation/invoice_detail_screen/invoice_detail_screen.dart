@@ -1,3 +1,5 @@
+// ignore_for_file: unused_element, unused_element_parameter
+
 import 'package:crologio/export.dart';
 import 'package:crologio/presentation/invoice_detail_screen/invoice_detail_controller.dart';
 
@@ -158,7 +160,7 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.07),
+              color: Colors.black.withValues(alpha: 0.07),
               blurRadius: 20,
               offset: const Offset(0, 10),
             ),
@@ -227,7 +229,7 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
                         "Invoice ID: #CEB61847",
                         style: context.textTheme.labelLarge?.copyWith(
                           fontWeight: FontWeight.w500,
-                          color: Colors.black.withOpacity(0.45),
+                          color: Colors.black.withValues(alpha: 0.45),
                         ),
                       ),
 
@@ -400,7 +402,7 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
                             right: 60, // ✅ value ke left me line
                             child: Container(
                               width: 1,
-                              color: Colors.black.withOpacity(0.35),
+                              color: Colors.black.withValues(alpha: 0.35),
                             ),
                           ),
                         ],
@@ -410,7 +412,7 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
                       // Container(
                       //   height: 1,
                       //   width: double.infinity,
-                      //   color: Colors.black.withOpacity(0.12),
+                      //   color: Colors.black.withValues(alpha: 0.12),
                       // ),
                       // const SizedBox(height: 12),
                     ],
@@ -527,7 +529,7 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
         border: Border.all(color: Colors.white, width: 3),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 12,
             offset: const Offset(0, 6),
           ),
@@ -560,7 +562,7 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
       text,
       style: context.textTheme.labelSmall?.copyWith(
         fontWeight: FontWeight.w500,
-        color: Colors.black.withOpacity(0.45),
+        color: Colors.black.withValues(alpha: 0.45),
 
         // fontWeight: active ? FontWeight.w800 : FontWeight.w500,
       ),
@@ -568,7 +570,7 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
       //   fontSize: 12,
       //   height: 1.3,
       //   fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
-      //   color: Colors.black.withOpacity(0.45),
+      //   color: Colors.black.withValues(alpha: 0.45),
       // ),
     );
   }
@@ -582,7 +584,7 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
         Text(
           label,
           style: context.textTheme.bodySmall?.copyWith(
-            color: Colors.black.withOpacity(0.45),
+            color: Colors.black.withValues(alpha: 0.45),
 
             // fontWeight: active ? FontWeight.w800 : FontWeight.w500,
           ),

@@ -1,6 +1,5 @@
 import 'package:crologio/export.dart';
 import 'package:crologio/presentation/invoice_detail_screen/invoice_detail_model.dart';
-import 'package:get/get.dart';
 
 class InvoiceDetailController extends GetxController {
   late final InvoiceDetailModel invoice;

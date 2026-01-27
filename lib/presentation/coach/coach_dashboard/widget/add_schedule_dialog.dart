@@ -1,6 +1,4 @@
 import 'package:intl/intl.dart';
-import 'package:shimmer/shimmer.dart';
-import '../../../../apis/dashboard_api_client.dart';
 import '../../../../export.dart';
 
 class AddScheduleDialog extends StatelessWidget {
@@ -16,9 +14,14 @@ class AddScheduleDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.r10),
+      ),
       backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: Insets.i12,
+        vertical: Insets.i16,
+      ),
       child: _AddScheduleContent(
         initialDate: initialDate,
         initialHour: initialHour,
@@ -66,14 +69,23 @@ class _AddScheduleContentState extends State<_AddScheduleContent>
 
   @override
   Widget build(BuildContext context) {
+    final isPortrait =
+        MediaQuery.of(context).orientation == Orientation.portrait;
+
     return Container(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.9,
-        maxWidth: 500,
+        maxHeight: isPortrait
+            ? MediaQuery.of(context).size.height * 0.92
+            : MediaQuery.of(context).size.height * 0.95,
+        maxWidth: isPortrait ? double.infinity : 600,
+      ),
+      margin: EdgeInsets.only(
+        left: isPortrait ? Insets.i12 : 0,
+        right: isPortrait ? Insets.i12 : 0,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        color: CrologioTheme.surfaceColor,
+        borderRadius: BorderRadius.circular(AppRadius.r10),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -97,37 +109,56 @@ class _AddScheduleContentState extends State<_AddScheduleContent>
 
   Widget _buildHeader() {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(Insets.i16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0284C7), Color(0xFF02C7A8)],
+        color: CrologioTheme.primaryColor,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.r10),
         ),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: EdgeInsets.all(Insets.i8),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(12),
+              color: CrologioTheme.onPrimaryColor.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(AppRadius.r10),
             ),
-            child: const Icon(Icons.event_note, color: Colors.white, size: 24),
+            child: Icon(
+              Icons.event_note,
+              color: CrologioTheme.onPrimaryColor,
+              size: 22,
+            ),
           ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Text(
-              'Add New Schedule',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
+          SizedBox(width: Insets.i12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Schedule Session',
+                  style: CrologioTheme.titleMedium.copyWith(
+                    color: CrologioTheme.onPrimaryColor,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+                SizedBox(height: Insets.i2),
+                Text(
+                  isSingleSchedule ? 'One-time session' : 'Recurring sessions',
+                  style: CrologioTheme.labelSmall.copyWith(
+                    color: CrologioTheme.onPrimaryColor.withValues(alpha: 0.8),
+                  ),
+                ),
+              ],
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.close, color: Colors.white),
+            icon: Icon(Icons.close, color: CrologioTheme.onPrimaryColor),
             onPressed: () => Navigator.pop(context),
+            iconSize: 20,
+            padding: EdgeInsets.zero,
+            constraints: BoxConstraints(minWidth: 32, minHeight: 32),
           ),
         ],
       ),
@@ -136,57 +167,116 @@ class _AddScheduleContentState extends State<_AddScheduleContent>
 
   Widget _buildTabBar() {
     return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(12),
+      margin: EdgeInsets.symmetric(
+        horizontal: Insets.i16,
+        vertical: Insets.i16,
       ),
-      child: TabBar(
-        controller: _tabController,
-        indicator: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+      padding: EdgeInsets.all(Insets.i5),
+      decoration: BoxDecoration(
+        color: CrologioTheme.surfaceVariantColor,
+        borderRadius: BorderRadius.circular(AppRadius.r10),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _buildTabButton(
+              index: 0,
+              icon: Icons.event,
+              label: 'Single',
+              isActive: _tabController.index == 0,
+            ),
+          ),
+          SizedBox(width: Insets.i6),
+          Expanded(
+            child: _buildTabButton(
+              index: 1,
+              icon: Icons.event_repeat,
+              label: 'Recurring',
+              isActive: _tabController.index == 1,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTabButton({
+    required int index,
+    required IconData icon,
+    required String label,
+    required bool isActive,
+  }) {
+    return InkWell(
+      onTap: () {
+        _tabController.animateTo(index);
+        setState(() {});
+      },
+      borderRadius: BorderRadius.circular(AppRadius.r12),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: Insets.i12,
+          vertical: Insets.i10,
+        ),
+        decoration: BoxDecoration(
+          color: isActive ? CrologioTheme.primaryColor : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.r12),
+          boxShadow: isActive
+              ? [
+                  BoxShadow(
+                    color: CrologioTheme.primaryColor.withValues(alpha: 0.25),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 18,
+              color: isActive
+                  ? CrologioTheme.onPrimaryColor
+                  : CrologioTheme.onSurfaceVariantColor,
+            ),
+            SizedBox(width: Insets.i6),
+            Text(
+              label,
+              style: CrologioTheme.labelMedium.copyWith(
+                color: isActive
+                    ? CrologioTheme.onPrimaryColor
+                    : CrologioTheme.onSurfaceVariantColor,
+                fontSize: 16,
+                fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
+              ),
             ),
           ],
         ),
-        labelColor: const Color(0xFF0284C7),
-        unselectedLabelColor: Colors.grey.shade600,
-        labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-        unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.normal),
-        dividerColor: Colors.transparent,
-        onTap: (index) => setState(() {}),
-        tabs: const [
-          Tab(icon: Icon(Icons.event, size: 20), text: 'Single'),
-          Tab(icon: Icon(Icons.event_repeat, size: 20), text: 'Recurring'),
-        ],
       ),
     );
   }
 
   Widget _buildSingleScheduleForm() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.symmetric(
+        horizontal: Insets.i16,
+        vertical: Insets.i12,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 8),
           _buildDateCard(
             label: 'Date',
             date: startDate,
             icon: Icons.calendar_today,
             onTap: () => _selectDate(context, true),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: Insets.i14),
           _buildTimeCard(),
-          const SizedBox(height: 16),
-          _buildStudentSelectionCard(),
-          const SizedBox(height: 20),
+          SizedBox(height: Insets.i14),
+          _buildStudentSelectionDropdown(),
+          SizedBox(height: Insets.i8),
         ],
       ),
     );
@@ -194,29 +284,32 @@ class _AddScheduleContentState extends State<_AddScheduleContent>
 
   Widget _buildRecurringScheduleForm() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.symmetric(
+        horizontal: Insets.i16,
+        vertical: Insets.i12,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 8),
           _buildDateCard(
             label: 'Start Date',
             date: startDate,
             icon: Icons.event_available,
             onTap: () => _selectDate(context, true),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: Insets.i14),
           _buildDateCard(
             label: 'End Date',
             date: endDate,
             icon: Icons.event_busy,
             onTap: () => _selectDate(context, false),
+            isEndDate: true,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: Insets.i14),
           _buildTimeCard(),
-          const SizedBox(height: 16),
-          _buildStudentSelectionCard(),
-          const SizedBox(height: 20),
+          SizedBox(height: Insets.i14),
+          _buildStudentSelectionDropdown(),
+          SizedBox(height: Insets.i8),
         ],
       ),
     );
@@ -227,66 +320,142 @@ class _AddScheduleContentState extends State<_AddScheduleContent>
     required DateTime? date,
     required IconData icon,
     required VoidCallback onTap,
+    bool isEndDate = false,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF0284C7),
-            ),
+        Text(
+          label,
+          style: CrologioTheme.labelSmall.copyWith(
+            color: CrologioTheme.primaryColor,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
           ),
         ),
+        SizedBox(height: Insets.i8),
         InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.r12),
           child: Container(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(
+              horizontal: Insets.i12,
+              vertical: Insets.i12,
+            ),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  const Color(0xFF0284C7).withOpacity(0.05),
-                  const Color(0xFF02C7A8).withOpacity(0.05),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(16),
+              color: CrologioTheme.primaryContainerColor.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(AppRadius.r12),
               border: Border.all(
-                color: const Color(0xFF0284C7).withOpacity(0.2),
+                color: CrologioTheme.primaryColor.withValues(alpha: 0.25),
+                width: 1.5,
               ),
             ),
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: EdgeInsets.all(Insets.i8),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF0284C7), Color(0xFF02C7A8)],
-                    ),
-                    borderRadius: BorderRadius.circular(12),
+                    color: CrologioTheme.primaryColor,
+                    borderRadius: BorderRadius.circular(AppRadius.r8),
                   ),
-                  child: Icon(icon, color: Colors.white, size: 20),
+                  child: Icon(
+                    icon,
+                    color: CrologioTheme.onPrimaryColor,
+                    size: 18,
+                  ),
                 ),
-                const SizedBox(width: 14),
+                SizedBox(width: Insets.i12),
                 Expanded(
                   child: Text(
                     date != null
-                        ? DateFormat('EEEE, MMMM d, yyyy').format(date)
+                        ? DateFormat('MMM d, yyyy').format(date)
                         : 'Select $label',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                    style: CrologioTheme.bodyMedium.copyWith(
                       color: date != null
-                          ? Colors.black87
-                          : Colors.grey.shade500,
+                          ? CrologioTheme.onSurfaceColor
+                          : CrologioTheme.onSurfaceVariantColor,
+                      fontWeight: date != null
+                          ? FontWeight.w500
+                          : FontWeight.normal,
                     ),
                   ),
                 ),
-                Icon(Icons.chevron_right, color: Colors.grey.shade400),
+                Icon(
+                  Icons.chevron_right,
+                  color: CrologioTheme.outlineVariantColor,
+                  size: 20,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+Widget _buildTimeCard() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Time',
+          style: CrologioTheme.labelSmall.copyWith(
+            color: CrologioTheme.primaryColor,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        SizedBox(height: Insets.i8),
+        InkWell(
+          onTap: _showTimeBottomSheet,
+          borderRadius: BorderRadius.circular(AppRadius.r10),
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: Insets.i12,
+              vertical: Insets.i12,
+            ),
+            decoration: BoxDecoration(
+              color: CrologioTheme.primaryContainerColor.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(AppRadius.r10),
+              border: Border.all(
+                color: CrologioTheme.primaryColor.withValues(alpha: 0.25),
+                width: 1.5,
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(Insets.i8),
+                  decoration: BoxDecoration(
+                    color: CrologioTheme.primaryColor,
+                    borderRadius: BorderRadius.circular(AppRadius.r8),
+                  ),
+                  child: Icon(
+                    Icons.access_time,
+                    color: CrologioTheme.onPrimaryColor,
+                    size: 18,
+                  ),
+                ),
+                SizedBox(width: Insets.i12),
+                Expanded(
+                  child: Text(
+                    selectedHour != null
+                        ? '${selectedHour.toString().padLeft(2, '0')}:00'
+                        : 'Select time',
+                    style: CrologioTheme.bodyMedium.copyWith(
+                      color: selectedHour != null
+                          ? CrologioTheme.onSurfaceColor
+                          : CrologioTheme.onSurfaceVariantColor,
+                      fontWeight: selectedHour != null
+                          ? FontWeight.w500
+                          : FontWeight.normal,
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right,
+                  color: CrologioTheme.outlineVariantColor,
+                  size: 20,
+                ),
               ],
             ),
           ),
@@ -295,144 +464,161 @@ class _AddScheduleContentState extends State<_AddScheduleContent>
     );
   }
 
-  Widget _buildTimeCard() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Padding(
-          padding: EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
-            'Time',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF0284C7),
-            ),
-          ),
+  void _showTimeBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: CrologioTheme.surfaceColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.r10),
         ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                const Color(0xFF0284C7).withOpacity(0.05),
-                const Color(0xFF02C7A8).withOpacity(0.05),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF0284C7).withOpacity(0.2)),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<int>(
-              value: selectedHour,
-              isExpanded: true,
-              hint: Row(
+      ),
+      builder: (context) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: EdgeInsets.all(Insets.i16),
+              decoration: BoxDecoration(
+                color: CrologioTheme.primaryColor,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(AppRadius.r10),
+                ),
+              ),
+              child: Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF0284C7), Color(0xFF02C7A8)],
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.access_time,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
+                  Icon(Icons.access_time, color: CrologioTheme.onPrimaryColor),
+                  SizedBox(width: Insets.i12),
                   Text(
-                    'Select time',
-                    style: TextStyle(fontSize: 15, color: Colors.grey.shade500),
+                    'Select Time',
+                    style: CrologioTheme.titleMedium.copyWith(
+                      color: CrologioTheme.onPrimaryColor,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
-              icon: Icon(
-                Icons.keyboard_arrow_down,
-                color: Colors.grey.shade600,
-              ),
-              items: List.generate(24, (index) {
-                return DropdownMenuItem(
-                  value: index,
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF0284C7), Color(0xFF02C7A8)],
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.access_time,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Text(
-                        '${index.toString().padLeft(2, '0')}:00',
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-              onChanged: (value) => setState(() => selectedHour = value),
             ),
-          ),
-        ),
-      ],
+            Flexible(
+              child: ListView.builder(
+                itemCount: 24,
+                itemBuilder: (context, index) {
+                  final isSelected = selectedHour == index;
+                  return InkWell(
+                    onTap: () {
+                      setState(() => selectedHour = index);
+                      Navigator.pop(context);
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: Insets.i16,
+                        vertical: Insets.i12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? CrologioTheme.primaryColor.withValues(alpha: 0.1)
+                            : Colors.transparent,
+                        border: Border(
+                          bottom: BorderSide(
+                            color: CrologioTheme.outlineVariantColor.withValues(
+                              alpha: 0.2,
+                            ),
+                          ),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.all(Insets.i8),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? CrologioTheme.primaryColor
+                                  : CrologioTheme.primaryContainerColor
+                                        .withValues(alpha: 0.3),
+                              borderRadius: BorderRadius.circular(AppRadius.r8),
+                            ),
+                            child: Icon(
+                              Icons.access_time,
+                              color: isSelected
+                                  ? CrologioTheme.onPrimaryColor
+                                  : CrologioTheme.primaryColor,
+                              size: 18,
+                            ),
+                          ),
+                          SizedBox(width: Insets.i16),
+                          Text(
+                            '${index.toString().padLeft(2, '0')}:00',
+                            style: CrologioTheme.titleMedium.copyWith(
+                              color: isSelected
+                                  ? CrologioTheme.primaryColor
+                                  : CrologioTheme.onSurfaceColor,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                            ),
+                          ),
+                          const Spacer(),
+                          if (isSelected)
+                            Container(
+                              padding: EdgeInsets.all(Insets.i4),
+                              decoration: BoxDecoration(
+                                color: CrologioTheme.primaryColor,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.check,
+                                color: CrologioTheme.onPrimaryColor,
+                                size: 16,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
-
-  Widget _buildStudentSelectionCard() {
+  Widget _buildStudentSelectionDropdown() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Row(
-            children: [
-              const Text(
-                'Students',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF0284C7),
+        Row(
+          children: [
+            Text(
+              'Students',
+              style: CrologioTheme.labelSmall.copyWith(
+                color: CrologioTheme.primaryColor,
+                fontWeight: FontWeight.w600,
+                fontSize: 16,
+              ),
+            ),
+            const Spacer(),
+            if (selectedStudents.isNotEmpty)
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: Insets.i10,
+                  vertical: Insets.i4,
+                ),
+                decoration: BoxDecoration(
+                  color: CrologioTheme.primaryColor,
+                  borderRadius: BorderRadius.circular(AppRadius.r8),
+                ),
+                child: Text(
+                  '${selectedStudents.length}',
+                  style: CrologioTheme.labelSmall.copyWith(
+                    color: CrologioTheme.onPrimaryColor,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-              const Spacer(),
-              if (selectedStudents.isNotEmpty)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF0284C7), Color(0xFF02C7A8)],
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    '${selectedStudents.length} selected',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          ],
         ),
+        SizedBox(height: Insets.i8),
         Obx(() {
           final students = controller.students;
 
@@ -441,103 +627,60 @@ class _AddScheduleContentState extends State<_AddScheduleContent>
           }
 
           return Container(
-            constraints: const BoxConstraints(maxHeight: 280),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  const Color(0xFF0284C7).withOpacity(0.03),
-                  const Color(0xFF02C7A8).withOpacity(0.03),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(16),
+              color: CrologioTheme.primaryContainerColor.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(AppRadius.r12),
               border: Border.all(
-                color: const Color(0xFF0284C7).withOpacity(0.2),
+                color: CrologioTheme.primaryColor.withValues(alpha: 0.25),
+                width: 1.5,
               ),
             ),
-            child: Column(
-              children: [
-                // Select All Option
-                InkWell(
-                  onTap: () {
-                    setState(() {
-                      if (selectedStudents.length == students.length) {
-                        selectedStudents.clear();
-                      } else {
-                        selectedStudents.clear();
-                        selectedStudents.addAll(students.map((s) => s.id));
-                      }
-                    });
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border(
-                        bottom: BorderSide(color: Colors.grey.shade200),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            gradient: selectedStudents.length == students.length
-                                ? const LinearGradient(
-                                    colors: [
-                                      Color(0xFF0284C7),
-                                      Color(0xFF02C7A8),
-                                    ],
-                                  )
-                                : null,
-                            color: selectedStudents.length == students.length
-                                ? null
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: selectedStudents.length == students.length
-                                  ? Colors.transparent
-                                  : Colors.grey.shade300,
-                              width: 2,
-                            ),
-                          ),
-                          child: selectedStudents.length == students.length
-                              ? const Icon(
-                                  Icons.check,
-                                  color: Colors.white,
-                                  size: 16,
-                                )
-                              : selectedStudents.isNotEmpty
-                              ? Icon(
-                                  Icons.remove,
-                                  color: Colors.grey.shade400,
-                                  size: 16,
-                                )
-                              : null,
-                        ),
-                        const SizedBox(width: 12),
-                        const Text(
-                          'Select All',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+            child: ExpansionTile(
+              collapsedBackgroundColor: CrologioTheme.primaryContainerColor
+                  .withValues(alpha: 0.4),
 
-                // Student List
-                Expanded(
+              title: Text(
+                selectedStudents.isEmpty
+                    ? 'Select students'
+                    : '${selectedStudents.length} student${selectedStudents.length > 1 ? 's' : ''} selected',
+                style: CrologioTheme.bodyMedium.copyWith(
+                  color: selectedStudents.isEmpty
+                      ? CrologioTheme.onSurfaceVariantColor
+                      : CrologioTheme.onSurfaceColor,
+                  fontWeight: selectedStudents.isNotEmpty
+                      ? FontWeight.w500
+                      : FontWeight.normal,
+                ),
+              ),
+              leading: Container(
+                padding: EdgeInsets.all(Insets.i8),
+                decoration: BoxDecoration(
+                  color: CrologioTheme.primaryColor,
+                  borderRadius: BorderRadius.circular(AppRadius.r8),
+                ),
+                child: Icon(
+                  Icons.people,
+                  color: CrologioTheme.onPrimaryColor,
+                  size: 18,
+                ),
+              ),
+              tilePadding: EdgeInsets.symmetric(
+                horizontal: Insets.i12,
+                vertical: Insets.i4,
+              ),
+              childrenPadding: EdgeInsets.symmetric(
+                horizontal: Insets.i12,
+                vertical: Insets.i8,
+              ),
+              children: [
+                _buildSelectAllOption(students),
+                SizedBox(height: Insets.i8),
+                Container(
+                  constraints: BoxConstraints(maxHeight: 240),
                   child: ListView.separated(
-                    padding: const EdgeInsets.all(8),
+                    shrinkWrap: true,
                     itemCount: students.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 4),
+                    separatorBuilder: (_, __) => SizedBox(height: Insets.i6),
                     itemBuilder: (context, index) {
                       final student = students[index];
                       final isSelected = selectedStudents.contains(student.id);
@@ -550,105 +693,12 @@ class _AddScheduleContentState extends State<_AddScheduleContent>
                                 ),
                               ),
                             )
-                          : const Color(0xFF02C7A8);
+                          : CrologioTheme.primaryColor;
 
-                      return InkWell(
-                        onTap: () {
-                          setState(() {
-                            if (isSelected) {
-                              selectedStudents.remove(student.id);
-                            } else {
-                              selectedStudents.add(student.id);
-                            }
-                          });
-                        },
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? color.withOpacity(0.08)
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: isSelected
-                                  ? color.withOpacity(0.3)
-                                  : Colors.grey.shade200,
-                              width: isSelected ? 2 : 1,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 24,
-                                height: 24,
-                                decoration: BoxDecoration(
-                                  gradient: isSelected
-                                      ? LinearGradient(
-                                          colors: [
-                                            color,
-                                            color.withOpacity(0.8),
-                                          ],
-                                        )
-                                      : null,
-                                  color: isSelected ? null : Colors.white,
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? Colors.transparent
-                                        : Colors.grey.shade300,
-                                    width: 2,
-                                  ),
-                                ),
-                                child: isSelected
-                                    ? const Icon(
-                                        Icons.check,
-                                        color: Colors.white,
-                                        size: 16,
-                                      )
-                                    : null,
-                              ),
-                              const SizedBox(width: 12),
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [color, color.withOpacity(0.8)],
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Icon(
-                                  Icons.person,
-                                  color: Colors.white,
-                                  size: 18,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  '${student.firstName} ${student.lastName}',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w600
-                                        : FontWeight.normal,
-                                  ),
-                                ),
-                              ),
-                              if (isSelected)
-                                Container(
-                                  width: 6,
-                                  height: 6,
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: [color, color.withOpacity(0.8)],
-                                    ),
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
+                      return _buildStudentCheckbox(
+                        student: student,
+                        isSelected: isSelected,
+                        color: color,
                       );
                     },
                   ),
@@ -661,24 +711,179 @@ class _AddScheduleContentState extends State<_AddScheduleContent>
     );
   }
 
+  Widget _buildSelectAllOption(List students) {
+    final allSelected = selectedStudents.length == students.length;
+
+    return InkWell(
+      onTap: () {
+        setState(() {
+          if (allSelected) {
+            selectedStudents.clear();
+          } else {
+            selectedStudents.clear();
+            selectedStudents.addAll(students.map((s) => s.id));
+          }
+        });
+      },
+      borderRadius: BorderRadius.circular(AppRadius.r8),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: Insets.i12,
+          vertical: Insets.i10,
+        ),
+        decoration: BoxDecoration(
+          color: allSelected
+              ? CrologioTheme.primaryColor.withValues(alpha: 0.1)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.r8),
+          border: Border.all(
+            color: allSelected
+                ? CrologioTheme.primaryColor
+                : CrologioTheme.outlineVariantColor,
+            width: allSelected ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                gradient: allSelected
+                    ? LinearGradient(
+                        colors: [
+                          CrologioTheme.primaryColor,
+                          CrologioTheme.primaryColor.withValues(alpha: 0.8),
+                        ],
+                      )
+                    : null,
+                color: allSelected ? null : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppRadius.r4),
+                border: Border.all(
+                  color: allSelected
+                      ? Colors.transparent
+                      : CrologioTheme.outlineVariantColor,
+                  width: 1.5,
+                ),
+              ),
+              child: allSelected
+                  ? Icon(Icons.check, color: Colors.white, size: 14)
+                  : null,
+            ),
+            SizedBox(width: Insets.i10),
+            Expanded(
+              child: Text(
+                'Select All',
+                style: CrologioTheme.labelMedium.copyWith(
+                  fontWeight: allSelected ? FontWeight.w600 : FontWeight.w500,
+                  color: CrologioTheme.onSurfaceColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStudentCheckbox({
+    required dynamic student,
+    required bool isSelected,
+    required Color color,
+  }) {
+    return InkWell(
+      onTap: () {
+        setState(() {
+          if (isSelected) {
+            selectedStudents.remove(student.id);
+          } else {
+            selectedStudents.add(student.id);
+          }
+        });
+      },
+      borderRadius: BorderRadius.circular(AppRadius.r8),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: Insets.i12,
+          vertical: Insets.i10,
+        ),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? color.withValues(alpha: 0.08)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.r8),
+          border: Border.all(
+            color: isSelected
+                ? color.withValues(alpha: 0.4)
+                : CrologioTheme.outlineVariantColor,
+            width: isSelected ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                color: isSelected ? color : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppRadius.r4),
+                border: Border.all(
+                  color: isSelected ? Colors.transparent : color,
+                  width: isSelected ? 0 : 1.5,
+                ),
+              ),
+              child: isSelected
+                  ? Icon(Icons.check, color: Colors.white, size: 14)
+                  : null,
+            ),
+            SizedBox(width: Insets.i10),
+            Container(
+              padding: EdgeInsets.all(Insets.i6),
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(AppRadius.r8),
+              ),
+              child: Icon(Icons.person, color: Colors.white, size: 14),
+            ),
+            SizedBox(width: Insets.i10),
+            Expanded(
+              child: Text(
+                '${student.firstName} ${student.lastName}',
+                style: CrologioTheme.labelSmall.copyWith(
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  color: CrologioTheme.onSurfaceColor,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildEmptyStudents() {
     return Container(
-      padding: const EdgeInsets.all(32),
+      padding: EdgeInsets.all(Insets.i24),
       decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        color: CrologioTheme.surfaceVariantColor,
+        borderRadius: BorderRadius.circular(AppRadius.r12),
+        border: Border.all(color: CrologioTheme.outlineVariantColor),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.people_outline, size: 48, color: Colors.grey.shade400),
-          const SizedBox(height: 12),
+          Icon(
+            Icons.people_outline,
+            size: 40,
+            color: CrologioTheme.onSurfaceVariantColor,
+          ),
+          SizedBox(height: Insets.i8),
           Text(
             'No students available',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey.shade600,
+            style: CrologioTheme.labelMedium.copyWith(
+              color: CrologioTheme.onSurfaceVariantColor,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
@@ -688,96 +893,42 @@ class _AddScheduleContentState extends State<_AddScheduleContent>
 
   Widget _buildFooter() {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(Insets.i16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
+        color: CrologioTheme.surfaceColor,
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(AppRadius.r10),
+        ),
+        border: Border(
+          top: BorderSide(
+            color: CrologioTheme.outlineVariantColor.withValues(alpha: 0.3),
           ),
-        ],
+        ),
       ),
       child: Row(
         children: [
           Expanded(
-            child: OutlinedButton(
+            child: SecondaryButton(
+              text: "Cancel",
               onPressed: () => Navigator.pop(context),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                side: BorderSide(color: Colors.grey.shade300),
-              ),
-              child: const Text(
-                'Cancel',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-              ),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: Insets.i12),
           Expanded(
             flex: 2,
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: _isFormValid()
-                    ? const LinearGradient(
-                        colors: [Color(0xFF0284C7), Color(0xFF02C7A8)],
-                      )
-                    : null,
-                color: _isFormValid() ? null : Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: _isFormValid()
-                    ? [
-                        BoxShadow(
-                          color: const Color(0xFF0284C7).withOpacity(0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4),
-                        ),
-                      ]
-                    : [],
+            child: PrimaryButton(
+              activeBackgroundColor: CrologioTheme.primaryColor,
+              inactiveBackgroundColor: CrologioTheme.disabledColor,
+              activeTextStyle: context.textTheme.titleMedium?.copyWith(
+                color: CrologioTheme.onPrimaryColor,
+                fontSize: AppSizes.s16,
               ),
-              child: ElevatedButton(
-                onPressed: _isFormValid() ? _handleSubmit : null,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  foregroundColor: Colors.white,
-                  shadowColor: Colors.transparent,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: isLoading
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            Colors.white,
-                          ),
-                        ),
-                      )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.check, size: 20),
-                          const SizedBox(width: 8),
-                          Text(
-                            isSingleSchedule ? 'Add Schedule' : 'Add Recurring',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-              ),
-            ),
+              icon: Icons.check,
+              activeIconColor: CrologioTheme.onPrimaryColor,
+              text: isSingleSchedule ? 'Add Schedule' : 'Add Recurring',
+              isLoading: isLoading,
+              onPressed: _isFormValid() && !isLoading ? _handleSubmit : null,
+            ) 
           ),
         ],
       ),
@@ -785,23 +936,38 @@ class _AddScheduleContentState extends State<_AddScheduleContent>
   }
 
   Future<void> _selectDate(BuildContext context, bool isStartDate) async {
+    DateTime initialDate;
+    DateTime firstDate = DateTime.now();
+    DateTime lastDate = DateTime.now().add(const Duration(days: 365));
+
+    if (isStartDate) {
+      initialDate = startDate ?? DateTime.now();
+    } else {
+      if (startDate != null && !isSingleSchedule) {
+        initialDate = _getNextWeekSameDay(startDate!);
+        firstDate = initialDate;
+      } else {
+        initialDate = endDate ?? (startDate ?? DateTime.now());
+      }
+    }
+
     final picked = await showDatePicker(
       context: context,
-      initialDate: isStartDate
-          ? (startDate ?? DateTime.now())
-          : (endDate ?? startDate ?? DateTime.now()),
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      selectableDayPredicate: !isStartDate && !isSingleSchedule
+          ? (DateTime date) => _isValidRecurringEndDate(date)
+          : null,
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: Color(0xFF0284C7),
-              onPrimary: Colors.white,
-              surface: Colors.white,
-              onSurface: Colors.black,
+            colorScheme: ColorScheme.light(
+              primary: CrologioTheme.primaryColor,
+              onPrimary: CrologioTheme.onPrimaryColor,
+              surface: CrologioTheme.surfaceColor,
+              onSurface: CrologioTheme.onSurfaceColor,
             ),
-            dialogBackgroundColor: Colors.white,
           ),
           child: child!,
         );
@@ -812,15 +978,23 @@ class _AddScheduleContentState extends State<_AddScheduleContent>
       setState(() {
         if (isStartDate) {
           startDate = picked;
-          // If end date is before new start date, clear it
-          if (endDate != null && endDate!.isBefore(picked)) {
-            endDate = null;
-          }
+          endDate = null;
         } else {
           endDate = picked;
         }
       });
     }
+  }
+
+  DateTime _getNextWeekSameDay(DateTime date) {
+    return date.add(const Duration(days: 7));
+  }
+
+  bool _isValidRecurringEndDate(DateTime date) {
+    if (startDate == null) return true;
+
+    final dayOfWeek = startDate!.weekday;
+    return date.weekday == dayOfWeek && date.isAfter(startDate!);
   }
 
   bool _isFormValid() {
@@ -851,7 +1025,7 @@ class _AddScheduleContentState extends State<_AddScheduleContent>
           selectedHour!,
         );
 
-        await ScheduleApiClient().addSingleSchedule(
+        await coachDashboardApiClient.addSingleSchedule(
           coachId: userId,
           studentIds: selectedStudents,
           date: dateTime,
@@ -862,7 +1036,7 @@ class _AddScheduleContentState extends State<_AddScheduleContent>
           startDate!.year,
           startDate!.month,
           startDate!.day,
-          0,
+          selectedHour!,
           0,
           0,
         );
@@ -871,12 +1045,12 @@ class _AddScheduleContentState extends State<_AddScheduleContent>
           endDate!.year,
           endDate!.month,
           endDate!.day,
-          23,
+          selectedHour!,
           59,
           59,
         );
 
-        await ScheduleApiClient().addRecurringSchedule(
+        await coachDashboardApiClient.addRecurringSchedule(
           coachId: userId,
           studentIds: selectedStudents,
           startDate: startDateTime,
@@ -896,240 +1070,11 @@ class _AddScheduleContentState extends State<_AddScheduleContent>
         );
       }
     } catch (e) {
-      ShowCustomToast().showErrorToast(
-        description: 'Failed to add schedule: ${e.toString()}',
-      );
+      ShowCustomToast().showErrorToast(description: 'Failed to add schedule');
     } finally {
       if (mounted) {
         setState(() => isLoading = false);
       }
     }
-  }
-}
-
-// lib/presentation/coach_dashboard/widgets/statistics_section.dart
-
-class StatisticsSection extends GetView<CoachDashboardController> {
-  const StatisticsSection({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Obx(() {
-      final stats = controller.stats.value;
-      final isLoading = controller.isLoadingStats.value;
-
-      if (isLoading) {
-        return _buildShimmer();
-      }
-
-      if (stats == null) {
-        return _buildError();
-      }
-
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // This Week's Statistics
-          const Text(
-            "This Week's Statistics",
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 16),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.4,
-            children: [
-              _buildStatCard(
-                'Monthly Income',
-                '€${stats.monthlyIncome.toStringAsFixed(2)}',
-                const Color(0xFF223A5E),
-                Icons.euro,
-              ),
-              _buildStatCard(
-                'Weekly Income',
-                '€${stats.weeklyPrice.toStringAsFixed(2)}',
-                const Color(0xFF3A1536),
-                Icons.euro,
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 32),
-
-          // Invoice Status
-          const Text(
-            'Invoice Status',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 16),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.4,
-            children: [
-              _buildStatCard(
-                'Paid Invoices',
-                stats.totalPaid.toInt().toString(),
-                const Color(0xFF223A5E),
-                Icons.check_circle,
-              ),
-              _buildStatCard(
-                'Unpaid Invoices',
-                stats.totalUnpaid.toInt().toString(),
-                const Color(0xFF3A1536),
-                Icons.warning_amber,
-              ),
-            ],
-          ),
-        ],
-      );
-    });
-  }
-
-  Widget _buildStatCard(
-    String title,
-    String value,
-    Color color,
-    IconData icon,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: color.withOpacity(0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: Colors.white.withOpacity(0.8), size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Text(
-                  value,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const Icon(Icons.chevron_right, color: Colors.white, size: 24),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildShimmer() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Shimmer.fromColors(
-          baseColor: Colors.grey[300]!,
-          highlightColor: Colors.grey[100]!,
-          child: Container(
-            width: 200,
-            height: 24,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.4,
-          children: List.generate(
-            4,
-            (index) => Shimmer.fromColors(
-              baseColor: Colors.grey[300]!,
-              highlightColor: Colors.grey[100]!,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildError() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.red.shade50,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.red.shade200),
-      ),
-      child: Column(
-        children: [
-          Icon(Icons.error_outline, color: Colors.red.shade700, size: 48),
-          const SizedBox(height: 16),
-          const Text(
-            'Failed to load statistics',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          const Text('Please try again', style: TextStyle(color: Colors.grey)),
-          const SizedBox(height: 16),
-          ElevatedButton.icon(
-            onPressed: () => controller.fetchStats(),
-            icon: const Icon(Icons.refresh),
-            label: const Text('Retry'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red.shade700,
-              foregroundColor: Colors.white,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

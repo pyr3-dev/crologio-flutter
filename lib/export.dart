@@ -80,6 +80,5 @@ export 'package:crologio/presentation/coach/coach_calendar/coach_calendar_screen
 export 'package:crologio/presentation/coach/coach_dashboard/coach_dashboard_screen.dart';
 //widgest
 export 'package:crologio/widgets/calendar_widgets/calendar_header.dart';
-export 'package:crologio/presentation/coach/coach_dashboard/widget/menu_item.dart';
-export 'package:crologio/presentation/coach/coach_dashboard/widget/statcard.dart';
 export 'package:crologio/presentation/coach/coach_drawer/coach_drawer.dart';
+export 'package:crologio/apis/coach_dashboard_api_client.dart';

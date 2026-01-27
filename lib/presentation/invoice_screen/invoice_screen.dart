@@ -185,7 +185,7 @@ class InvoiceScreen extends GetView<InvoiceController> {
           BoxShadow(
             blurRadius: 18,
             offset: const Offset(0, 10),
-            color: Colors.black.withOpacity(.06),
+            color: Colors.black.withValues(alpha: .06),
           ),
         ],
       ),
@@ -361,7 +361,7 @@ class InvoiceScreen extends GetView<InvoiceController> {
   //         BoxShadow(
   //           blurRadius: 14,
   //           offset: const Offset(0, 8),
-  //           color: Colors.black.withOpacity(.05),
+  //           color: Colors.black.withValues(alpha: .05),
   //         ),
   //       ],
   //     ),
@@ -440,6 +440,7 @@ class InvoiceScreen extends GetView<InvoiceController> {
 
   /* ------------------------- DETAILS BUTTON ------------------------- */
 
+  // ignore: unused_element
   Widget _detailsButton() {
     return Container(
       height: 32,

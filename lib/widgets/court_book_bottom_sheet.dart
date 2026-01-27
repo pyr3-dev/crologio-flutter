@@ -13,7 +13,7 @@ class CourtBookBottomSheet {
       const CourtBookScreen(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withOpacity(0.60),
+      barrierColor: Colors.black.withValues(alpha: 0.60),
       enterBottomSheetDuration: const Duration(milliseconds: 250),
       exitBottomSheetDuration: const Duration(milliseconds: 250),
     );

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class GlobalAppbar extends StatelessWidget implements PreferredSizeWidget {
   final Color backgroundColor;

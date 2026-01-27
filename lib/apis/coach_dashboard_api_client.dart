@@ -3,16 +3,16 @@ import 'package:crologio/models/dashboard/schedule_response.dart';
 
 import '../../export.dart';
 
-class ScheduleApiClient {
-  final _log = Logger('ScheduleApiClient');
+class CoachDashboardApiClient {
+  final _log = Logger('CoachDashboardApiClient');
 
   Future<List<ScheduleResponse>> getSchedules() async {
     try {
-      _log.info('ScheduleApiClient: Fetching schedules');
+      _log.info('CoachDashboardApiClient: Fetching schedules');
 
       final response = await dioClient.dio.get('/coach/getSchedules');
 
-      _log.info('ScheduleApiClient: Schedules fetched successfully');
+      _log.info('CoachDashboardApiClient: Schedules fetched successfully');
 
       final List<dynamic> data = response.data;
       return data.map((json) => ScheduleResponse.fromJson(json)).toList();
@@ -20,10 +20,15 @@ class ScheduleApiClient {
       handleDioError(e);
       rethrow;
     } catch (e, stackTrace) {
-      _log.severe('ScheduleApiClient: Unexpected error: $e', e, stackTrace);
+      _log.severe(
+        'CoachDashboardApiClient: Unexpected error: $e',
+        e,
+        stackTrace,
+      );
       throw ApiException('Failed to fetch schedules');
     }
   }
+
   // For single schedule
   Future<ScheduleResponse> addSingleSchedule({
     required String coachId,
@@ -32,8 +37,8 @@ class ScheduleApiClient {
     String? timezone,
   }) async {
     try {
-      _log.info('ScheduleApiClient: Adding single schedule');
-      
+      _log.info('CoachDashboardApiClient: Adding single schedule');
+
       final response = await dioClient.dio.post(
         '/coach/addSchedule',
         data: {
@@ -67,7 +72,7 @@ class ScheduleApiClient {
     String? timezone,
   }) async {
     try {
-      _log.info('ScheduleApiClient: Adding recurring schedule');
+      _log.info('CoachDashboardApiClient: Adding recurring schedule');
 
       final response = await dioClient.dio.post(
         '/coach/addSchedules', // different endpoint
@@ -80,7 +85,7 @@ class ScheduleApiClient {
           'timezone': timezone ?? DateTime.now().toLocal().timeZoneName,
         },
       );
-      
+
       final List dataList = response.data['data'] as List;
       if (dataList.isEmpty) {
         throw ApiException('No schedules returned from server');
@@ -94,7 +99,6 @@ class ScheduleApiClient {
             ),
           )
           .toList();
-      
     } on DioException catch (e) {
       handleDioError(e);
       rethrow;
@@ -103,27 +107,31 @@ class ScheduleApiClient {
 
   Future<void> deleteSchedule(String scheduleId) async {
     try {
-      _log.info('ScheduleApiClient: Deleting schedule');
+      _log.info('CoachDashboardApiClient: Deleting schedule');
 
       await dioClient.dio.delete('/coach/deleteSchedule/$scheduleId');
 
-      _log.info('ScheduleApiClient: Schedule deleted successfully');
+      _log.info('CoachDashboardApiClient: Schedule deleted successfully');
     } on DioException catch (e) {
       handleDioError(e);
       rethrow;
     } catch (e, stackTrace) {
-      _log.severe('ScheduleApiClient: Unexpected error: $e', e, stackTrace);
+      _log.severe(
+        'CoachDashboardApiClient: Unexpected error: $e',
+        e,
+        stackTrace,
+      );
       throw ApiException('Failed to delete schedule');
     }
   }
 
   Future<List<Vacation>> getVacations() async {
     try {
-      _log.info('ScheduleApiClient: Fetching vacations');
+      _log.info('CoachDashboardApiClient: Fetching vacations');
 
       final response = await dioClient.dio.get('/coach/getVacations');
 
-      _log.info('ScheduleApiClient: Vacations fetched successfully');
+      _log.info('CoachDashboardApiClient: Vacations fetched successfully');
 
       final List<dynamic> data = response.data;
       return data.map((json) => Vacation.fromJson(json)).toList();
@@ -131,15 +139,14 @@ class ScheduleApiClient {
       handleDioError(e);
       rethrow;
     } catch (e, stackTrace) {
-      _log.severe('ScheduleApiClient: Unexpected error: $e', e, stackTrace);
+      _log.severe(
+        'CoachDashboardApiClient: Unexpected error: $e',
+        e,
+        stackTrace,
+      );
       throw ApiException('Failed to fetch vacations');
     }
   }
-}
-
-// lib/apis/student_api_client.dart
-class StudentApiClient {
-  final _log = Logger('StudentApiClient');
 
   Future<List<Student>> getStudents() async {
     try {
@@ -176,11 +183,6 @@ class StudentApiClient {
       throw ApiException('Failed to fetch summary');
     }
   }
-}
-
-// lib/apis/invoice_api_client.dart
-class InvoiceApiClient {
-  final _log = Logger('InvoiceApiClient');
 
   Future<Invoice> createInvoiceForSchedule(String scheduleId) async {
     try {
@@ -238,10 +240,6 @@ class InvoiceApiClient {
       throw ApiException('Failed to send invoice');
     }
   }
-}
-
-class FreetimeApiClient {
-  final _log = Logger('FreetimeApiClient');
 
   Future<FreetimeSlot> createFreetime(DateTime date) async {
     try {

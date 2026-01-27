@@ -1,3 +1,5 @@
+// ignore_for_file: unused_element
+
 import 'package:crologio/presentation/setting_screen/setting_controller.dart';
 import 'package:crologio/widgets/global_appbar.dart';
 import 'package:flutter/material.dart';
@@ -22,7 +24,10 @@ class SettingScreen extends GetView<SettingController> {
                     const SizedBox(height: 18),
                     _profileCard(context),
                     const SizedBox(height: 10),
-                    Divider(thickness: 1, color: Colors.black.withOpacity(.5)),
+                    Divider(
+                      thickness: 1,
+                      color: Colors.black.withValues(alpha: .5),
+                    ),
                     const SizedBox(height: 10),
                     _actionButtonsRow(context),
                     const SizedBox(height: 18),
@@ -178,7 +183,7 @@ class SettingScreen extends GetView<SettingController> {
       //       blurRadius: 18,
       //       spreadRadius: 0,
       //       offset: const Offset(0, 8),
-      //       color: Colors.black.withOpacity(0.06),
+      //       color: Colors.black.withValues(alpha: 0.06),
       //     ),
       //   ],
       // ),
@@ -261,7 +266,7 @@ class SettingScreen extends GetView<SettingController> {
           _squareIconButton(
             icon: Icons.delete,
             bg: const Color(0xFFFF6B6B),
-            onTap: controller.onDelete,
+            onTap: controller.onDelete.call,
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -497,7 +502,9 @@ class SettingScreen extends GetView<SettingController> {
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.black.withOpacity(0.15)),
+              borderSide: BorderSide(
+                color: Colors.black.withValues(alpha: 0.15),
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),

@@ -1,6 +1,5 @@
 import 'package:crologio/presentation/coach/coach_drawer/coach_drawer.dart';
 import 'package:crologio/presentation/qr_code_screen/qr_code_controller.dart';
-import 'package:crologio/widgets/custom_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -110,7 +109,7 @@ class QrCodeScreen extends GetView<QrCodeController> {
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.18),
+            color: Colors.black.withValues(alpha: 0.18),
             blurRadius: 14,
             offset: const Offset(0, 10),
           ),

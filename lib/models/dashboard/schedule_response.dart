@@ -1,5 +1,7 @@
 // lib/models/schedule_response.dart
 
+// ignore_for_file: invalid_annotation_target
+
 import '../../export.dart';
 
 part 'schedule_response.freezed.dart';
