@@ -17,6 +17,7 @@ class SettingScreen extends GetView<SettingController> {
       key: _scaffoldKey,
       drawer: StudentDrawer(),
       appBar: GlobalAppbar(
+        title: 'Settings',
         backgroundColor: Color(0xFF1F4D6A),
         onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
       ),

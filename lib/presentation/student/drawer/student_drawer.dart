@@ -26,11 +26,28 @@ class StudentDrawer extends GetView<StudentDashboardController> {
                       Get.toNamed(AppRoutes.studentDashboard);
                     },
                   ),
+                  _drawerItem(icon: Icons.home, title: 'Coaches', onTap: () {}),
+                  _drawerItem(icon: Icons.hub, title: 'Clubs', onTap: () {}),
+                  _drawerItem(
+                    icon: Icons.receipt_long,
+                    title: 'Invoices',
+                    onTap: () {},
+                  ),
+                  _drawerItem(
+                    icon: Icons.sports_tennis,
+                    title: 'Book a Court',
+                    onTap: () {},
+                  ),
+                  _drawerItem(
+                    icon: Icons.start,
+                    title: 'Club\nMembership',
+                    onTap: () {},
+                  ),
                   _drawerItem(
                     icon: Icons.settings,
                     title: 'Settings',
                     onTap: () {
-                      Get.toNamed(AppRoutes.settings);
+                      Get.toNamed(AppRoutes.studentSettings);
                     },
                   ),
                   _drawerItem(

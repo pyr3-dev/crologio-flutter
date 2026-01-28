@@ -120,7 +120,7 @@ class AppPages {
     ),
 
     GetPage(
-      name: AppRoutes.settings,
+      name: AppRoutes.studentSettings,
       transition: Transition.noTransition,
       page: () => SettingScreen(),
       binding: SettingBinding(),

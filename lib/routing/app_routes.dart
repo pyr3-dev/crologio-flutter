@@ -16,9 +16,6 @@ abstract class AppRoutes {
   static const String courtBooking = '/court-booking';
 
   // Student routes
-  static const String studentDashboard = '/dashboard';
-
-  // Shared routes
-  static const String dashboard = '/dashboard';
-  static const String settings = '/settings';
+  static const String studentDashboard = '/student-dashboard';
+  static const String studentSettings = '/setudent-settings';
 }
