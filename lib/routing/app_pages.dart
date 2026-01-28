@@ -28,8 +28,8 @@ import 'package:crologio/presentation/coach/court_booking/court_book_screen.dart
 // Shared imports
 import 'package:crologio/presentation/student/dashboard/student_dashboard_binding.dart';
 import 'package:crologio/presentation/student/dashboard/student_dashboard_screen.dart';
-import 'package:crologio/presentation/shared/settings/setting_binding.dart';
-import 'package:crologio/presentation/shared/settings/setting_screen.dart';
+import 'package:crologio/presentation/student/settings/setting_binding.dart';
+import 'package:crologio/presentation/student/settings/setting_screen.dart';
 
 import 'package:crologio/routing/app_routes.dart';
 import 'package:get/get.dart';
@@ -122,7 +122,7 @@ class AppPages {
     GetPage(
       name: AppRoutes.settings,
       transition: Transition.noTransition,
-      page: () => const SettingScreen(),
+      page: () => SettingScreen(),
       binding: SettingBinding(),
     ),
   ];

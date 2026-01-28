@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class GlobalAppbar extends StatelessWidget implements PreferredSizeWidget {
   final Color backgroundColor;
@@ -11,7 +12,7 @@ class GlobalAppbar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     required this.backgroundColor,
     this.title = "Students",
-    this.avatarPath = "assets/images/avatar.png",
+    this.avatarPath = "assets/images/person.png",
     this.notificationCount = 1,
     this.onMenuTap,
   });
@@ -30,7 +31,7 @@ class GlobalAppbar extends StatelessWidget implements PreferredSizeWidget {
         children: [
           const SizedBox(width: 6),
           InkWell(
-            // onTap: onMenuTap ?? () => Get.back(),
+            onTap: onMenuTap ?? () => Get.back(),
             child: const Icon(
               Icons.menu_rounded,
               size: 30,

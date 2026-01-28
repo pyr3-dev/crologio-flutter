@@ -1,19 +1,25 @@
 // ignore_for_file: unused_element
 
-import 'package:crologio/presentation/shared/settings/setting_controller.dart';
+import 'package:crologio/presentation/student/settings/setting_controller.dart';
 import 'package:crologio/presentation/student/drawer/student_drawer.dart';
 import 'package:crologio/widgets/global_appbar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class SettingScreen extends GetView<SettingController> {
-  const SettingScreen({super.key});
+  SettingScreen({super.key});
+
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey,
       drawer: StudentDrawer(),
-      appBar: GlobalAppbar(backgroundColor: Color(0xFF1F4D6A)),
+      appBar: GlobalAppbar(
+        backgroundColor: Color(0xFF1F4D6A),
+        onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
+      ),
       backgroundColor: const Color(0xFFF4F6FA),
       body: SafeArea(
         child: Column(
@@ -125,7 +131,7 @@ class SettingScreen extends GetView<SettingController> {
       child: Row(
         children: [
           IconButton(
-            onPressed: () => Get.back(),
+            onPressed: () => _scaffoldKey.currentState!.openDrawer(),
             icon: const Icon(Icons.menu, color: Colors.white),
           ),
           const SizedBox(width: 6),
