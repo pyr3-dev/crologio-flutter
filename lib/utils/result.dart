@@ -1,4 +1,3 @@
-
 /// Utility class to wrap result data
 ///
 /// Evaluate the result using a switch statement:

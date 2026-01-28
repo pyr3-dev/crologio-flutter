@@ -24,7 +24,8 @@ class AuthApiClient {
       throw ApiException('An unexpected error occurred during login.');
     }
   }
-// Update to lib/apis/auth_api_client.dart - Add this method
+
+  // Update to lib/apis/auth_api_client.dart - Add this method
   Future<LoginResponse> register(Map<String, dynamic> data) async {
     try {
       _log.info('AuthApiClient: Sending registration request');
@@ -46,6 +47,7 @@ class AuthApiClient {
       throw ApiException('An unexpected error occurred during registration.');
     }
   }
+
   Future<void> logout() async {
     _log.info('AuthRepositoryRemote: User logging out.');
     try {

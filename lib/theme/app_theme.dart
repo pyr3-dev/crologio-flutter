@@ -199,10 +199,9 @@ class CrologioTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-dividerColor: Colors.transparent,
+      dividerColor: Colors.transparent,
       // Color Scheme
       colorScheme: ColorScheme.light(
-        
         primary: primaryColor, // M3/primary
         onPrimary: onPrimaryColor, // M3/onPrimary
         primaryContainer: primaryContainerColor, // M3/primaryContainer
@@ -488,6 +487,7 @@ extension TypographyExt on BuildContext {
   TextTheme get typography => Theme.of(this).textTheme;
   ColorScheme get colors => Theme.of(this).colorScheme;
 }
+
 /* import '../export.dart';
 
 /// A class that contains all theme configurations for the application.

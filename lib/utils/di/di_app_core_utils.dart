@@ -1,5 +1,3 @@
-
-
 import '../../export.dart';
 
 Future<void> initDependenciesAppCoreUtils() async {
@@ -14,10 +12,13 @@ Future<void> initDependenciesAppCoreUtils() async {
     return client;
   });
   getIt.registerLazySingleton<AuthApiClient>(() => AuthApiClient());
-  getIt.registerLazySingleton<CoachDashboardApiClient>(() => CoachDashboardApiClient());
+  getIt.registerLazySingleton<CoachDashboardApiClient>(
+    () => CoachDashboardApiClient(),
+  );
 }
 
 GetStorageService get getStorageService => GetIt.I.get<GetStorageService>();
 DioClient get dioClient => GetIt.I.get<DioClient>();
 AuthApiClient get authApiClient => GetIt.I.get<AuthApiClient>();
-CoachDashboardApiClient get coachDashboardApiClient => GetIt.I.get<CoachDashboardApiClient>();
+CoachDashboardApiClient get coachDashboardApiClient =>
+    GetIt.I.get<CoachDashboardApiClient>();

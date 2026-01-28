@@ -1,24 +1,42 @@
-import 'package:crologio/presentation/club_detail_screen/club_detail_binding.dart';
-import 'package:crologio/presentation/club_detail_screen/club_detail_screen.dart';
-import 'package:crologio/presentation/club_screen/club_binding.dart';
-import 'package:crologio/presentation/club_screen/club_screen.dart';
-import 'package:crologio/presentation/coach/coach_calendar/coach_calendar_binding.dart';
-import 'package:crologio/presentation/court_book_screen/court_book_binding.dart';
-import 'package:crologio/presentation/court_book_screen/court_book_screen.dart';
-import 'package:crologio/presentation/invoice_detail_screen/invoice_detail_screen.dart';
-import 'package:crologio/presentation/invoice_screen/invoice_binding.dart';
-import 'package:crologio/presentation/invoice_screen/invoice_screen.dart';
-import 'package:crologio/presentation/qr_code_screen/qr_code_binding.dart';
-import 'package:crologio/presentation/qr_code_screen/qr_code_screen.dart';
-import 'package:crologio/presentation/setting_screen/setting_binding.dart';
-import 'package:crologio/presentation/setting_screen/setting_screen.dart';
-import 'package:crologio/presentation/student_screen/student_binding.dart';
-import 'package:crologio/presentation/student_screen/student_screen.dart';
+// Auth imports
+import 'package:crologio/presentation/auth/login/login_binding.dart';
+import 'package:crologio/presentation/auth/login/login_screen.dart';
+import 'package:crologio/presentation/auth/register/register_binding.dart';
+import 'package:crologio/presentation/auth/register/register_screen.dart';
+import 'package:crologio/presentation/auth/splash/splash_binding.dart';
+import 'package:crologio/presentation/auth/splash/splash_screen.dart';
 
-import '../export.dart';
+// Coach imports
+import 'package:crologio/presentation/coach/dashboard/coach_dashboard_binding.dart';
+import 'package:crologio/presentation/coach/dashboard/coach_dashboard_screen.dart';
+import 'package:crologio/presentation/coach/calendar/coach_calendar_binding.dart';
+import 'package:crologio/presentation/coach/calendar/coach_calendar_screen.dart';
+import 'package:crologio/presentation/coach/students/coach_students_binding.dart';
+import 'package:crologio/presentation/coach/students/coach_students_screen.dart';
+import 'package:crologio/presentation/coach/clubs/club_binding.dart';
+import 'package:crologio/presentation/coach/clubs/club_screen.dart';
+import 'package:crologio/presentation/coach/club_detail/club_detail_binding.dart';
+import 'package:crologio/presentation/coach/club_detail/club_detail_screen.dart';
+import 'package:crologio/presentation/coach/invoices/invoice_binding.dart';
+import 'package:crologio/presentation/coach/invoices/invoice_screen.dart';
+import 'package:crologio/presentation/coach/invoice_detail/invoice_detail_screen.dart';
+import 'package:crologio/presentation/coach/qr_code/qr_code_binding.dart';
+import 'package:crologio/presentation/coach/qr_code/qr_code_screen.dart';
+import 'package:crologio/presentation/coach/court_booking/court_book_binding.dart';
+import 'package:crologio/presentation/coach/court_booking/court_book_screen.dart';
+
+// Shared imports
+import 'package:crologio/presentation/student/dashboard/student_dashboard_binding.dart';
+import 'package:crologio/presentation/student/dashboard/student_dashboard_screen.dart';
+import 'package:crologio/presentation/shared/settings/setting_binding.dart';
+import 'package:crologio/presentation/shared/settings/setting_screen.dart';
+
+import 'package:crologio/routing/app_routes.dart';
+import 'package:get/get.dart';
 
 class AppPages {
   static final pages = [
+    // Auth pages
     GetPage(
       name: AppRoutes.splash,
       page: () => const SplashScreen(),
@@ -28,7 +46,7 @@ class AppPages {
       name: AppRoutes.signIn,
       transition: Transition.noTransition,
       page: () => const LoginScreen(),
-      binding: LoginBinding(), // Binding for LoginViewModel
+      binding: LoginBinding(),
     ),
     GetPage(
       name: AppRoutes.register,
@@ -37,72 +55,75 @@ class AppPages {
       binding: RegisterBinding(),
     ),
 
-    GetPage(
-      name: AppRoutes.dashboard,
-      transition: Transition.noTransition,
-      page: () => const DashboardScreen(),
-      binding: DashboardBinding(), // Binding for DashboardViewModel
-    ),
+    // Coach pages
     GetPage(
       name: AppRoutes.coachDashboard,
       transition: Transition.noTransition,
       page: () => const CoachDashboardScreen(),
-      binding: CoachDashboardBinding(), // Binding for DashboardViewModel
+      binding: CoachDashboardBinding(),
     ),
     GetPage(
       name: AppRoutes.coachCalendar,
       transition: Transition.noTransition,
       page: () => const CoachCalendarScreen(),
-      binding: CoachCalendarBinding(), // Binding for DashboardViewModel
+      binding: CoachCalendarBinding(),
     ),
-
     GetPage(
-      name: AppRoutes.club,
+      name: AppRoutes.coachStudents,
+      transition: Transition.noTransition,
+      page: () => CoachStudentsScreen(),
+      binding: CoachStudentsBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.clubs,
       transition: Transition.noTransition,
       page: () => const ClubsScreen(),
-      binding: ClubBinding(), // Binding for DashboardViewModel
+      binding: ClubBinding(),
     ),
     GetPage(
       name: AppRoutes.clubDetail,
       transition: Transition.noTransition,
       page: () => const ClubDetailScreen(),
-      binding: ClubDetailBinding(), // Binding for DashboardViewModel
+      binding: ClubDetailBinding(),
     ),
     GetPage(
-      name: AppRoutes.invoice,
+      name: AppRoutes.invoices,
       transition: Transition.noTransition,
-      page: () => const InvoiceScreen(),
-      binding: InvoiceBinding(), // Binding for DashboardViewModel
+      page: () => InvoiceScreen(),
+      binding: InvoiceBinding(),
     ),
-     GetPage(
+    GetPage(
       name: AppRoutes.invoiceDetail,
       transition: Transition.noTransition,
       page: () => const InvoiceDetailScreen(),
-      binding: InvoiceBinding(), // Binding for DashboardViewModel
+      binding: InvoiceBinding(),
     ),
-      GetPage(
+    GetPage(
       name: AppRoutes.qrCode,
       transition: Transition.noTransition,
       page: () => const QrCodeScreen(),
-      binding: QrCodeBinding(), 
+      binding: QrCodeBinding(),
     ),
-      GetPage(
-      name: AppRoutes.setting,
-      transition: Transition.noTransition,
-      page: () => const SettingScreen(),
-      binding: SettingBinding(), 
-    ),
-         GetPage(
-      name: AppRoutes.courtBook,
+    GetPage(
+      name: AppRoutes.courtBooking,
       transition: Transition.noTransition,
       page: () => const CourtBookScreen(),
-      binding: CourtBookBinding(), 
+      binding: CourtBookBinding(),
     ),
-            GetPage(
-      name: AppRoutes.student,
+
+    // Student pages
+    GetPage(
+      name: AppRoutes.studentDashboard,
       transition: Transition.noTransition,
-      page: () => const StudentScreen(),
-      binding: StudentBinding(), 
+      page: () => StudentDashboardScreen(),
+      binding: StudentDashboardBinding(),
+    ),
+
+    GetPage(
+      name: AppRoutes.settings,
+      transition: Transition.noTransition,
+      page: () => const SettingScreen(),
+      binding: SettingBinding(),
     ),
   ];
 }

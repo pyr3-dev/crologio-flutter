@@ -50,10 +50,7 @@ class GlobalAppbar extends StatelessWidget implements PreferredSizeWidget {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundImage: AssetImage(avatarPath),
-              ),
+              CircleAvatar(radius: 20, backgroundImage: AssetImage(avatarPath)),
               if (notificationCount > 0)
                 Positioned(
                   right: -2,

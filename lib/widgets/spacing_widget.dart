@@ -9,6 +9,7 @@ class Space extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(width: width, height: height);
 }
+
 class VSpace extends StatelessWidget {
   final double size;
 

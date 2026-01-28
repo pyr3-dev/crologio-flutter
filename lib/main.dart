@@ -1,4 +1,3 @@
-
 import 'export.dart';
 
 void main() async {
@@ -58,7 +57,6 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-
 
 /* 
 import 'package:crologio/routing/app_pages.dart';

@@ -1,4 +1,3 @@
-
 import '../../export.dart';
 
 class CalendarHeader extends GetView<CoachCalendarController> {
@@ -17,7 +16,10 @@ class CalendarHeader extends GetView<CoachCalendarController> {
         children: [
           Row(
             children: [
-              const Icon(Icons.menu, color: Colors.white),
+              InkWell(
+                onTap: Scaffold.of(context).openDrawer,
+                child: const Icon(Icons.menu, color: Colors.white),
+              ),
               const SizedBox(width: 12),
               Obx(
                 () => Text(

@@ -1,21 +1,24 @@
 abstract class AppRoutes {
-  static const String splash = '/'; // Splash screen is the initial route
+  // Auth routes
+  static const String splash = '/';
   static const String signIn = '/sign-in';
   static const String register = '/register';
 
-  static const String dashboard = '/dashboard';
+  // Coach routes
   static const String coachDashboard = '/coach-dashboard';
   static const String coachCalendar = '/coach-calendar';
-
-  static const String club = '/club';
+  static const String coachStudents = '/coach-students';
+  static const String clubs = '/clubs';
   static const String clubDetail = '/club-detail';
-
-  static const String invoice = '/invoice';
+  static const String invoices = '/invoices';
   static const String invoiceDetail = '/invoice-detail';
-
   static const String qrCode = '/qr-code';
-  static const String setting = '/setting';
+  static const String courtBooking = '/court-booking';
 
-  static const String courtBook = '/court-book';
-  static const String student = '/student';
+  // Student routes
+  static const String studentDashboard = '/dashboard';
+
+  // Shared routes
+  static const String dashboard = '/dashboard';
+  static const String settings = '/settings';
 }

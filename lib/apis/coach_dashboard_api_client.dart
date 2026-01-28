@@ -1,5 +1,6 @@
 // lib/apis/schedule_api_client.dart
 import 'package:crologio/models/dashboard/schedule_response.dart';
+import 'package:crologio/models/coach/coach_student_response.dart';
 
 import '../../export.dart';
 
@@ -164,6 +165,78 @@ class CoachDashboardApiClient {
     } catch (e, stackTrace) {
       _log.severe('StudentApiClient: Unexpected error: $e', e, stackTrace);
       throw ApiException('Failed to fetch students');
+    }
+  }
+
+  Future<List<CoachStudent>> getCoachStudents() async {
+    try {
+      _log.info('CoachDashboardApiClient: Fetching coach students');
+
+      final response = await dioClient.dio.get('/coach/getStudents');
+
+      _log.info('CoachDashboardApiClient: Coach students fetched successfully');
+
+      final List<dynamic> data = response.data;
+      return data.map((json) => CoachStudent.fromJson(json)).toList();
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe(
+        'CoachDashboardApiClient: Unexpected error: $e',
+        e,
+        stackTrace,
+      );
+      throw ApiException('Failed to fetch students');
+    }
+  }
+
+  Future<List<StudentData>> getStudentsData(List<String> studentIds) async {
+    try {
+      _log.info('CoachDashboardApiClient: Fetching students data');
+
+      final response = await dioClient.dio.post(
+        '/coach/getStudentsData',
+        data: studentIds,
+      );
+
+      _log.info('CoachDashboardApiClient: Students data fetched successfully');
+
+      final List<dynamic> data = response.data;
+      return data.map((json) => StudentData.fromJson(json)).toList();
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe(
+        'CoachDashboardApiClient: Unexpected error: $e',
+        e,
+        stackTrace,
+      );
+      throw ApiException('Failed to fetch students data');
+    }
+  }
+
+  Future<List<CoachGroup>> getGroups() async {
+    try {
+      _log.info('CoachDashboardApiClient: Fetching groups');
+
+      final response = await dioClient.dio.get('/coach/getGroups');
+
+      _log.info('CoachDashboardApiClient: Groups fetched successfully');
+
+      final List<dynamic> data = response.data;
+      return data.map((json) => CoachGroup.fromJson(json)).toList();
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe(
+        'CoachDashboardApiClient: Unexpected error: $e',
+        e,
+        stackTrace,
+      );
+      throw ApiException('Failed to fetch groups');
     }
   }
 

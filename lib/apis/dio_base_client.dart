@@ -1,4 +1,3 @@
-
 import 'dart:math';
 
 import 'package:cookie_jar/cookie_jar.dart';
@@ -11,8 +10,6 @@ class DioClient {
   late final Dio _dio;
   late final PersistCookieJar _cookieJar;
   final _log = Logger('DioClient');
-
- 
 
   Future<void> init() async {
     // Initialize persistent cookie jar
