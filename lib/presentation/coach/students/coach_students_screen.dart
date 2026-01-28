@@ -59,7 +59,17 @@ class CoachStudentsScreen extends GetView<CoachStudentsController> {
                       children: [
                         _greenPlusButton(onTap: controller.onAddStudent),
                         const SizedBox(width: 14),
-                        const Icon(Icons.search, size: 26),
+                        Obx(
+                          () => InkWell(
+                            onTap: controller.toggleSearch,
+                            child: Icon(
+                              controller.isSearching.value
+                                  ? Icons.close
+                                  : Icons.search,
+                              size: 26,
+                            ),
+                          ),
+                        ),
                         const SizedBox(width: 12),
                         Obx(
                           () => InkWell(
@@ -76,22 +86,66 @@ class CoachStudentsScreen extends GetView<CoachStudentsController> {
                     ),
                   ),
 
+                  // Search Field
+                  Obx(() {
+                    if (!controller.isSearching.value) {
+                      return const SizedBox();
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                      child: TextField(
+                        controller: controller.searchController,
+                        onChanged: controller.onSearchChanged,
+                        autofocus: true,
+                        decoration: InputDecoration(
+                          hintText: 'Search by name or email...',
+                          prefixIcon: const Icon(Icons.search),
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.grey.shade300),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.grey.shade300),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: Theme.of(context).primaryColor,
+                            ),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+
                   const SizedBox(height: 14),
                   Obx(() {
                     if (!controller.studentsExpanded.value) {
                       return const SizedBox();
                     }
-                    if (controller.students.isEmpty) {
-                      return _emptyState('No students found');
+                    final students = controller.filteredStudents;
+                    if (students.isEmpty) {
+                      return _emptyState(
+                        controller.searchQuery.value.isNotEmpty
+                            ? 'No students match your search'
+                            : 'No students found',
+                      );
                     }
                     return ListView.separated(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: controller.students.length,
+                      itemCount: students.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 14),
                       itemBuilder: (context, index) {
-                        final student = controller.students[index];
+                        final student = students[index];
                         final studentData = controller.getStudentData(
                           student.id,
                         );
@@ -493,7 +547,7 @@ class CoachStudentsScreen extends GetView<CoachStudentsController> {
               Column(
                 children: [
                   InkWell(
-                    onTap: () => controller.onEditGroup(group),
+                    onTap: () => controller.onChangeGroupColor(group),
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
                       height: 42,
@@ -502,7 +556,10 @@ class CoachStudentsScreen extends GetView<CoachStudentsController> {
                         color: Colors.transparent,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(Icons.edit, size: 28),
+                      child: const Icon(
+                        Icons.format_color_fill_sharp,
+                        size: 28,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),

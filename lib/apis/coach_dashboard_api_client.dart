@@ -1,7 +1,6 @@
 // lib/apis/schedule_api_client.dart
 import 'package:crologio/models/dashboard/schedule_response.dart';
 import 'package:crologio/models/coach/coach_student_response.dart';
-
 import '../../export.dart';
 
 class CoachDashboardApiClient {
@@ -11,7 +10,7 @@ class CoachDashboardApiClient {
     try {
       _log.info('CoachDashboardApiClient: Fetching schedules');
 
-      final response = await dioClient.dio.get('/coach/getSchedules');
+      final response = await dioClient.dio.get(ApiConstants.getSchedules);
 
       _log.info('CoachDashboardApiClient: Schedules fetched successfully');
 
@@ -41,7 +40,7 @@ class CoachDashboardApiClient {
       _log.info('CoachDashboardApiClient: Adding single schedule');
 
       final response = await dioClient.dio.post(
-        '/coach/addSchedule',
+        ApiConstants.addSchedule,
         data: {
           'coachId': coachId,
           'studentId': studentIds, // singular field name
@@ -76,7 +75,7 @@ class CoachDashboardApiClient {
       _log.info('CoachDashboardApiClient: Adding recurring schedule');
 
       final response = await dioClient.dio.post(
-        '/coach/addSchedules', // different endpoint
+        ApiConstants.addSchedules,
         data: {
           'coachId': coachId,
           'studentIds': studentIds, // plural field name
@@ -110,7 +109,7 @@ class CoachDashboardApiClient {
     try {
       _log.info('CoachDashboardApiClient: Deleting schedule');
 
-      await dioClient.dio.delete('/coach/deleteSchedule/$scheduleId');
+      await dioClient.dio.delete('${ApiConstants.deleteSchedule}/$scheduleId');
 
       _log.info('CoachDashboardApiClient: Schedule deleted successfully');
     } on DioException catch (e) {
@@ -130,7 +129,7 @@ class CoachDashboardApiClient {
     try {
       _log.info('CoachDashboardApiClient: Fetching vacations');
 
-      final response = await dioClient.dio.get('/coach/getVacations');
+      final response = await dioClient.dio.get(ApiConstants.getVacations);
 
       _log.info('CoachDashboardApiClient: Vacations fetched successfully');
 
@@ -153,7 +152,7 @@ class CoachDashboardApiClient {
     try {
       _log.info('StudentApiClient: Fetching students');
 
-      final response = await dioClient.dio.get('/coach/getStudents');
+      final response = await dioClient.dio.get(ApiConstants.getStudents);
 
       _log.info('StudentApiClient: Students fetched successfully');
 
@@ -172,7 +171,7 @@ class CoachDashboardApiClient {
     try {
       _log.info('CoachDashboardApiClient: Fetching coach students');
 
-      final response = await dioClient.dio.get('/coach/getStudents');
+      final response = await dioClient.dio.get(ApiConstants.getStudents);
 
       _log.info('CoachDashboardApiClient: Coach students fetched successfully');
 
@@ -196,7 +195,7 @@ class CoachDashboardApiClient {
       _log.info('CoachDashboardApiClient: Fetching students data');
 
       final response = await dioClient.dio.post(
-        '/coach/getStudentsData',
+        ApiConstants.getStudentsData,
         data: studentIds,
       );
 
@@ -221,7 +220,7 @@ class CoachDashboardApiClient {
     try {
       _log.info('CoachDashboardApiClient: Fetching groups');
 
-      final response = await dioClient.dio.get('/coach/getGroups');
+      final response = await dioClient.dio.get(ApiConstants.getGroups);
 
       _log.info('CoachDashboardApiClient: Groups fetched successfully');
 
@@ -244,7 +243,9 @@ class CoachDashboardApiClient {
     try {
       _log.info('StudentApiClient: Fetching summary');
 
-      final response = await dioClient.dio.get('/coach/getSummary/$userId');
+      final response = await dioClient.dio.get(
+        '${ApiConstants.getSummary}/$userId',
+      );
 
       _log.info('StudentApiClient: Summary fetched successfully');
       return DashboardStats.fromJson(response.data);
@@ -262,7 +263,7 @@ class CoachDashboardApiClient {
       _log.info('InvoiceApiClient: Creating invoice');
 
       final response = await dioClient.dio.post(
-        '/invoice/createInvoiceForScheduleId/$scheduleId',
+        '${ApiConstants.createInvoiceForScheduleId}/$scheduleId',
       );
 
       _log.info('InvoiceApiClient: Invoice created successfully');
@@ -281,7 +282,7 @@ class CoachDashboardApiClient {
       _log.info('InvoiceApiClient: Marking invoice as paid');
 
       final response = await dioClient.dio.patch(
-        '/invoice/markAsPaid/$invoiceId',
+        '${ApiConstants.markAsPaid}/$invoiceId',
       );
 
       _log.info('InvoiceApiClient: Invoice marked as paid');
@@ -300,7 +301,7 @@ class CoachDashboardApiClient {
       _log.info('InvoiceApiClient: Sending invoice');
 
       await dioClient.dio.post(
-        '/coach/sendEmail',
+        ApiConstants.sendEmail,
         data: {'invoiceId': invoiceId},
       );
 
@@ -319,7 +320,7 @@ class CoachDashboardApiClient {
       _log.info('FreetimeApiClient: Creating freetime');
 
       final response = await dioClient.dio.post(
-        '/freetime-slots',
+        ApiConstants.freetimeSlots,
         data: {'date': date.toIso8601String()},
       );
 
@@ -338,7 +339,7 @@ class CoachDashboardApiClient {
     try {
       _log.info('FreetimeApiClient: Deleting freetime');
 
-      await dioClient.dio.delete('/freetime-slots/$freetimeId');
+      await dioClient.dio.delete('${ApiConstants.freetimeSlots}/$freetimeId');
 
       _log.info('FreetimeApiClient: Freetime deleted successfully');
     } on DioException catch (e) {
@@ -355,7 +356,7 @@ class CoachDashboardApiClient {
       _log.info('FreetimeApiClient: Fetching freetimes');
 
       final response = await dioClient.dio.get(
-        '/freetime-slots/month',
+        ApiConstants.freetimeSlotsMonth,
         queryParameters: {'year': year, 'month': month, 'order': 'asc'},
       );
 
@@ -376,7 +377,7 @@ class CoachDashboardApiClient {
     try {
       _log.info('CoachDashboardApiClient: Deleting student');
 
-      await dioClient.dio.delete('/coach/students/$studentId');
+      await dioClient.dio.delete('${ApiConstants.deleteStudent}/$studentId');
 
       _log.info('CoachDashboardApiClient: Student deleted successfully');
     } on DioException catch (e) {
@@ -396,7 +397,10 @@ class CoachDashboardApiClient {
     try {
       _log.info('CoachDashboardApiClient: Deleting group sessions');
 
-      await dioClient.dio.post('/coach/deleteGroupSessions', data: scheduleIds);
+      await dioClient.dio.post(
+        ApiConstants.deleteGroupSessions,
+        data: scheduleIds,
+      );
 
       _log.info('CoachDashboardApiClient: Group sessions deleted successfully');
     } on DioException catch (e) {
@@ -409,6 +413,60 @@ class CoachDashboardApiClient {
         stackTrace,
       );
       throw ApiException('Failed to delete group sessions');
+    }
+  }
+
+  Future<void> updateGroupColor({
+    required String groupId,
+    required String newColor,
+  }) async {
+    try {
+      _log.info('CoachDashboardApiClient: Updating group color');
+
+      await dioClient.dio.put(
+        ApiConstants.updateColorOfGroup,
+        data: {'groupId': groupId, 'newColor': newColor},
+      );
+
+      _log.info('CoachDashboardApiClient: Group color updated successfully');
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe(
+        'CoachDashboardApiClient: Unexpected error: $e',
+        e,
+        stackTrace,
+      );
+      throw ApiException('Failed to update group color');
+    }
+  }
+
+  Future<void> createProfileChangeRequest({
+    required String receiverId,
+    required String message,
+  }) async {
+    try {
+      _log.info('CoachDashboardApiClient: Creating profile change request');
+
+      await dioClient.dio.post(
+        ApiConstants.createProfileChangeRequest,
+        data: {'receiverId': receiverId, 'message': message},
+      );
+
+      _log.info(
+        'CoachDashboardApiClient: Profile change request created successfully',
+      );
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe(
+        'CoachDashboardApiClient: Unexpected error: $e',
+        e,
+        stackTrace,
+      );
+      throw ApiException('Failed to send notification');
     }
   }
 }

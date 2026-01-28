@@ -126,10 +126,9 @@ class CustomTextField extends StatelessWidget {
           alignLabelWithHint: true,
           labelText: labelText,
           filled: true,
-          fillColor: Theme.of(context).colorScheme.onPrimary,
+          fillColor: fillColor ?? Theme.of(context).colorScheme.onPrimary,
           hintText: hintText,
           hintStyle: hintStyle,
-
           prefixIcon: prefixIcon,
           border: border ?? inputBorder,
           enabledBorder: enabledBorder ?? inputBorder,
