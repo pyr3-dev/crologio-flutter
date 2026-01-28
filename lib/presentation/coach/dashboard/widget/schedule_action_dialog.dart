@@ -28,7 +28,7 @@ class ScheduleActionDialog {
               ),
             ),
             SizedBox(width: Insets.i12),
-            Text(title, style: CrologioTheme.titleLarge),
+            Expanded(child: Text(title, style: CrologioTheme.titleLarge)),
           ],
         ),
         content: Text(message, style: CrologioTheme.bodyMedium),

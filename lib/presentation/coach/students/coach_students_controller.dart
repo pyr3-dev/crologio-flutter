@@ -113,8 +113,53 @@ class CoachStudentsController extends GetxController {
     Get.snackbar("Edit", "Edit student: ${student.fullName}");
   }
 
+  final RxBool isDeletingStudent = false.obs;
+
   void onDeleteStudent(CoachStudent student) {
-    Get.snackbar("Delete", "Delete student: ${student.fullName}");
+    final context = Get.context;
+    if (context == null) return;
+
+    ResponsivePopup.showCustomDialog(
+      context: context,
+      barrierDismissible: false,
+      child: Obx(
+        () => ConfirmationPopup(
+          title: 'Delete ${student.fullName}?',
+          message:
+              'Are you sure you want to delete ${student.fullName} from the database?',
+          confirmText: 'Delete',
+          cancelText: 'Cancel',
+          icon: Icons.delete_forever,
+          isDestructive: true,
+          isLoading: isDeletingStudent.value,
+          onConfirm: () => _confirmDeleteStudent(student),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmDeleteStudent(CoachStudent student) async {
+    isDeletingStudent.value = true;
+
+    try {
+      await _apiClient.deleteStudent(student.id);
+      students.remove(student);
+      studentsDataMap.remove(student.id);
+
+      Get.back(); // Close dialog
+      ShowCustomToast().showSuccessToast(
+        description: '${student.fullName} has been deleted',
+      );
+    } catch (e) {
+      _log.severe('Error deleting student: $e');
+
+      Get.back(); // Close dialog
+      ShowCustomToast().showErrorToast(
+        description: 'Failed to delete ${student.fullName}',
+      );
+    } finally {
+      isDeletingStudent.value = false;
+    }
   }
 
   void toggleGroups() {
@@ -129,7 +174,62 @@ class CoachStudentsController extends GetxController {
     Get.snackbar("Edit", "Edit group: ${group.name}");
   }
 
+  final RxBool isDeletingGroup = false.obs;
+
   void onDeleteGroup(CoachGroup group) {
-    Get.snackbar("Delete", "Delete group: ${group.name}");
+    final context = Get.context;
+    if (context == null) return;
+
+    ResponsivePopup.showCustomDialog(
+      context: context,
+      barrierDismissible: false,
+      child: Obx(
+        () => ConfirmationPopup(
+          title: 'Delete Group Sessions',
+          message:
+              'Are you sure you want to delete all upcoming sessions for this group? This action cannot be undone.',
+          confirmText: 'Delete',
+          cancelText: 'Cancel',
+          icon: Icons.delete_forever,
+          isDestructive: true,
+          isLoading: isDeletingGroup.value,
+          onConfirm: () => _confirmDeleteGroupSessions(group),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmDeleteGroupSessions(CoachGroup group) async {
+    isDeletingGroup.value = true;
+
+    try {
+      final scheduleIds = group.schedules.map((s) => s.id).toList();
+
+      if (scheduleIds.isEmpty) {
+        Get.back();
+        ShowCustomToast().showErrorToast(
+          description: 'No sessions to delete for this group',
+        );
+        return;
+      }
+
+      await _apiClient.deleteGroupSessions(scheduleIds);
+
+      groups.remove(group);
+
+      Get.back();
+      ShowCustomToast().showSuccessToast(
+        description: 'Group sessions have been deleted',
+      );
+    } catch (e) {
+      _log.severe('Error deleting group sessions: $e');
+
+      Get.back();
+      ShowCustomToast().showErrorToast(
+        description: 'Failed to delete group sessions',
+      );
+    } finally {
+      isDeletingGroup.value = false;
+    }
   }
 }

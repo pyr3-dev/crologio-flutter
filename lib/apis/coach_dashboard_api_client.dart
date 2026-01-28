@@ -371,4 +371,44 @@ class CoachDashboardApiClient {
       throw ApiException('Failed to fetch freetimes');
     }
   }
+
+  Future<void> deleteStudent(String studentId) async {
+    try {
+      _log.info('CoachDashboardApiClient: Deleting student');
+
+      await dioClient.dio.delete('/coach/students/$studentId');
+
+      _log.info('CoachDashboardApiClient: Student deleted successfully');
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe(
+        'CoachDashboardApiClient: Unexpected error: $e',
+        e,
+        stackTrace,
+      );
+      throw ApiException('Failed to delete student');
+    }
+  }
+
+  Future<void> deleteGroupSessions(List<String> scheduleIds) async {
+    try {
+      _log.info('CoachDashboardApiClient: Deleting group sessions');
+
+      await dioClient.dio.post('/coach/deleteGroupSessions', data: scheduleIds);
+
+      _log.info('CoachDashboardApiClient: Group sessions deleted successfully');
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe(
+        'CoachDashboardApiClient: Unexpected error: $e',
+        e,
+        stackTrace,
+      );
+      throw ApiException('Failed to delete group sessions');
+    }
+  }
 }
