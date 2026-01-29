@@ -3,20 +3,16 @@ import 'package:crologio/models/coach/coach_student_response.dart';
 import 'package:crologio/presentation/coach/students/coach_students_controller.dart';
 
 class CoachStudentsScreen extends GetView<CoachStudentsController> {
-  CoachStudentsScreen({super.key});
+  const CoachStudentsScreen({super.key});
 
-  static const Color appBarBlue = Color(0xFF1F4D6A);
   static const Color scaffoldBg = Color(0xFFF3F3F3);
-
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      key: _scaffoldKey,
       drawer: const CoachDrawer(),
       backgroundColor: scaffoldBg,
-      appBar: _appBar(),
+      appBar: const GlobalAppbar(title: 'Students'),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
@@ -184,70 +180,6 @@ class CoachStudentsScreen extends GetView<CoachStudentsController> {
           ),
         );
       }),
-    );
-  }
-
-  // ---------------- APP BAR ----------------
-  PreferredSizeWidget _appBar() {
-    return AppBar(
-      backgroundColor: appBarBlue,
-      elevation: 0,
-      automaticallyImplyLeading: false,
-      titleSpacing: 8,
-      title: Row(
-        children: [
-          const SizedBox(width: 6),
-          InkWell(
-            onTap: () => _scaffoldKey.currentState?.openDrawer(),
-            child: const Icon(
-              Icons.menu_rounded,
-              size: 30,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(width: 14),
-          const Text(
-            "Students",
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
-            ),
-          ),
-          const Spacer(),
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              const CircleAvatar(
-                radius: 20,
-                backgroundImage: AssetImage("assets/images/person.png"),
-              ),
-              Positioned(
-                right: -2,
-                bottom: -2,
-                child: Container(
-                  height: 18,
-                  width: 18,
-                  decoration: const BoxDecoration(
-                    color: Colors.red,
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: const Text(
-                    "1",
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(width: 14),
-        ],
-      ),
     );
   }
 

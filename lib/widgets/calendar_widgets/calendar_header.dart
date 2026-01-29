@@ -6,7 +6,6 @@ class CalendarHeader extends GetView<CoachCalendarController> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.only(top: 40, left: 16, right: 16, bottom: 20),
       decoration: const BoxDecoration(
         color: Color(0xFF0F4C66),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
@@ -14,49 +13,28 @@ class CalendarHeader extends GetView<CoachCalendarController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              InkWell(
-                onTap: Scaffold.of(context).openDrawer,
-                child: const Icon(Icons.menu, color: Colors.white),
-              ),
-              const SizedBox(width: 12),
-              Obx(
-                () => Text(
-                  _title,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
+          Obx(() => GlobalAppbar(title: _title)),
+          Obx(
+            () => Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _button(
+                  'Day',
+                  controller.switchToDay,
+                  controller.viewType.value == CalendarViewType.day,
                 ),
-              ),
-              const Spacer(),
-              const Icon(Icons.tune, color: Colors.white),
-            ],
-          ),
-          const SizedBox(height: 20),
-
-          /// VIEW SWITCH
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _button(
-                'Day',
-                controller.switchToDay,
-                controller.viewType.value == CalendarViewType.day,
-              ),
-              _button(
-                'Week',
-                controller.switchToWeek,
-                controller.viewType.value == CalendarViewType.week,
-              ),
-              _button(
-                'Month',
-                controller.switchToMonth,
-                controller.viewType.value == CalendarViewType.month,
-              ),
-            ],
+                _button(
+                  'Week',
+                  controller.switchToWeek,
+                  controller.viewType.value == CalendarViewType.week,
+                ),
+                _button(
+                  'Month',
+                  controller.switchToMonth,
+                  controller.viewType.value == CalendarViewType.month,
+                ),
+              ],
+            ),
           ),
         ],
       ),

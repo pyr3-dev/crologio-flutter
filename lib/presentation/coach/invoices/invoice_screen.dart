@@ -1,20 +1,19 @@
 import 'package:crologio/presentation/coach/drawer/coach_drawer.dart';
 import 'package:crologio/routing/app_routes.dart';
+import 'package:crologio/widgets/global_appbar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'invoice_controller.dart';
 
 class InvoiceScreen extends GetView<InvoiceController> {
-  InvoiceScreen({super.key});
-
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  const InvoiceScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      key: _scaffoldKey,
       drawer: const CoachDrawer(),
       backgroundColor: const Color(0xFFF4F6FA),
+      appBar: const GlobalAppbar(title: 'Invoices'),
       body: SafeArea(
         child: Column(
           children: [
@@ -59,75 +58,19 @@ class InvoiceScreen extends GetView<InvoiceController> {
 
   Widget _topHeader(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
       decoration: const BoxDecoration(
         color: Color(0xFF1F4C67),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
       ),
       child: Column(
         children: [
-          Row(
-            children: [
-              InkWell(
-                onTap: () => _scaffoldKey.currentState?.openDrawer(),
-                child: const Icon(Icons.menu, color: Colors.white),
-              ),
-              const SizedBox(width: 14),
-              Text(
-                "Invoices",
-                style: context.textTheme.headlineMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const Spacer(),
-
-              // profile avatar + badge
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  const CircleAvatar(
-                    radius: 23,
-                    child: Icon(Icons.person_add_alt_1),
-                  ),
-                  Positioned(
-                    right: -3,
-                    bottom: -3,
-                    child: Container(
-                      height: 20,
-                      width: 20,
-                      decoration: const BoxDecoration(
-                        color: Colors.red,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(
-                        child: Text(
-                          "1",
-                          style: context.textTheme.labelSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 16),
-
           // Search
           Container(
             height: 46,
             margin: const EdgeInsets.all(12),
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              // borderRadius: BorderRadius.circular(8),
-            ),
+            decoration: const BoxDecoration(color: Colors.white),
             child: Row(
               children: [
                 const Icon(Icons.search, color: Colors.grey),
@@ -167,7 +110,6 @@ class InvoiceScreen extends GetView<InvoiceController> {
                       style: context.textTheme.headlineSmall?.copyWith(
                         color: active ? Colors.white : Colors.white70,
                         fontSize: 16,
-                        // fontWeight: active ? FontWeight.w800 : FontWeight.w500,
                       ),
                     ),
                   ),

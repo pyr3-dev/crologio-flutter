@@ -10,7 +10,9 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
   Widget build(BuildContext context) {
     Get.put(InvoiceDetailController());
     return Scaffold(
+      drawer: CoachDrawer(),
       backgroundColor: const Color(0xFFF4F6FA),
+      appBar: const GlobalAppbar(title: 'Invoice Detail'),
       body: SafeArea(
         child: Column(
           children: [
@@ -27,64 +29,13 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
   // ---------------- TOP HEADER ----------------
   Widget _topHeader(BuildContext context) {
     return Container(
-      height: 140,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
       decoration: const BoxDecoration(
         color: Color(0xFF1F4866),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
       ),
       child: Column(
         children: [
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Icon(Icons.menu, color: Colors.white),
-              const SizedBox(width: 14),
-              Text(
-                "Clubs",
-                style: context.textTheme.headlineMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const Spacer(),
-
-              // profile avatar + badge
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  CircleAvatar(
-                    radius: 23,
-
-                    child: const Icon(Icons.person_add_alt_1),
-                  ),
-                  Positioned(
-                    right: -3,
-                    bottom: -3,
-                    child: Container(
-                      height: 20,
-                      width: 20,
-                      // padding: const EdgeInsets.all(5),
-                      decoration: const BoxDecoration(
-                        color: Colors.red,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        "1",
-                        textAlign: TextAlign.center,
-                        style: context.textTheme.labelSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
           Row(
             children: [
               Text(
@@ -92,13 +43,12 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
                 style: context.textTheme.headlineSmall?.copyWith(
                   color: Colors.white,
                   fontSize: 16,
-                  // fontWeight: active ? FontWeight.w800 : FontWeight.w500,
                 ),
               ),
               const SizedBox(width: 20),
               Expanded(
                 child: Transform.scale(
-                  scaleY: .8, // ✅ thickness kam (0.3 - 0.8 try karo)
+                  scaleY: .8,
                   child: Image.asset(
                     "assets/images/Arrow.png",
                     fit: BoxFit.fitWidth,
@@ -106,15 +56,12 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
                   ),
                 ),
               ),
-
               const SizedBox(width: 20),
-
               Text(
                 "Student Man",
                 style: context.textTheme.headlineSmall?.copyWith(
                   color: Colors.white,
                   fontSize: 16,
-                  // fontWeight: active ? FontWeight.w800 : FontWeight.w500,
                 ),
               ),
             ],
@@ -127,8 +74,6 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
                 "Dec 20, 2025",
                 style: context.textTheme.bodySmall?.copyWith(
                   color: Colors.white,
-                  // fontSize: 16,
-                  // fontWeight: active ? FontWeight.w800 : FontWeight.w500,
                 ),
               ),
               const SizedBox(width: 24),
@@ -136,8 +81,6 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
                 "10:00 - 12:00",
                 style: context.textTheme.bodySmall?.copyWith(
                   color: Colors.white,
-                  // fontSize: 16,
-                  // fontWeight: active ? FontWeight.w800 : FontWeight.w500,
                 ),
               ),
             ],
@@ -488,33 +431,32 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
 
   // ---------------- BOTTOM BAR ----------------
   Widget _bottomBar(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 40),
-      decoration: const BoxDecoration(
-        color: Color(0xFF104B6B),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          _bottomButton(
-            // icon: Icons.credit_card,
-            assetPath: "assets/images/MagneticCard.png",
-            label: "Mark as paid",
-            bg: const Color(0xFF52FF94),
-            onTap: controller.onMarkPaid,
-            context: context,
-          ),
-          const SizedBox(width: 14),
-          _bottomButton(
-            context: context,
-            assetPath: "assets/images/Email.png",
-            // icon: Icons.mail_outline_rounded,
-            label: "Notify",
-            bg: const Color(0xFFE5FF52),
-            onTap: controller.onNotify,
-          ),
-        ],
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 40),
+        decoration: const BoxDecoration(color: Color(0xFF104B6B)),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            _bottomButton(
+              // icon: Icons.credit_card,
+              assetPath: "assets/images/MagneticCard.png",
+              label: "Mark as paid",
+              bg: const Color(0xFF52FF94),
+              onTap: controller.onMarkPaid,
+              context: context,
+            ),
+            const SizedBox(width: 14),
+            _bottomButton(
+              context: context,
+              assetPath: "assets/images/Email.png",
+              // icon: Icons.mail_outline_rounded,
+              label: "Notify",
+              bg: const Color(0xFFE5FF52),
+              onTap: controller.onNotify,
+            ),
+          ],
+        ),
       ),
     );
   }

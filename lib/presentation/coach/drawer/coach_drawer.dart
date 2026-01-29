@@ -90,7 +90,7 @@ class CoachDrawer extends GetView<CoachDashboardController> {
           Icon(Icons.menu, color: Colors.white, size: 28),
           SizedBox(width: 12),
           Text(
-            'Dashboard',
+            AppConstants.appName,
             style: TextStyle(
               color: Colors.white,
               fontSize: 22,

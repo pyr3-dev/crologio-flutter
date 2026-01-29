@@ -10,6 +10,7 @@ class ClubsScreen extends GetView<ClubsController> {
   Widget build(BuildContext context) {
     return AppBaseScreen(
       drawer: const CoachDrawer(),
+      appBar: const GlobalAppbar(title: 'Clubs'),
       padding: EdgeInsets.zero,
       child: Column(
         children: [
@@ -40,108 +41,36 @@ class ClubsScreen extends GetView<ClubsController> {
 class _HeaderSection extends GetView<ClubsController> {
   @override
   Widget build(BuildContext context) {
-    final headerColor = const Color(0xFF1E4B66);
-
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
-        top: MediaQuery.of(context).padding.top + 8,
-        bottom: 16,
-      ),
-      decoration: BoxDecoration(
-        color: headerColor,
-        borderRadius: const BorderRadius.only(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      decoration: const BoxDecoration(
+        color: Color(0xFF1E4B66),
+        borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(26),
           bottomRight: Radius.circular(26),
         ),
       ),
-      child: Column(
-        children: [
-          // top bar
-          Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.menu, color: Colors.white),
-                onPressed: () => Scaffold.of(context).openDrawer(),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-              ),
-              const SizedBox(width: 14),
-              Text(
-                "Clubs",
-                style: context.textTheme.headlineMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
+      child: Container(
+        height: 46,
+        decoration: const BoxDecoration(color: Colors.white),
+        margin: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          children: [
+            const Icon(Icons.search, color: Colors.grey),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TextField(
+                onChanged: controller.onSearchChanged,
+                decoration: const InputDecoration(
+                  hintText: "Search clubs...",
+                  border: InputBorder.none,
                 ),
               ),
-              const Spacer(),
-
-              // profile avatar + badge
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  CircleAvatar(
-                    radius: 23,
-
-                    child: const Icon(Icons.person_add_alt_1),
-                  ),
-                  Positioned(
-                    right: -3,
-                    bottom: -3,
-                    child: Container(
-                      height: 20,
-                      width: 20,
-                      // padding: const EdgeInsets.all(5),
-                      decoration: const BoxDecoration(
-                        color: Colors.red,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        "1",
-                        textAlign: TextAlign.center,
-                        style: context.textTheme.labelSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 16),
-
-          // search bar
-          Container(
-            height: 46,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              // borderRadius: BorderRadius.circular(5),
             ),
-            margin: EdgeInsets.all(12),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                const Icon(Icons.search, color: Colors.grey),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    onChanged: controller.onSearchChanged,
-                    decoration: const InputDecoration(
-                      hintText: "Search clubs...",
-                      border: InputBorder.none,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

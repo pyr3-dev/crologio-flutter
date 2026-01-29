@@ -12,34 +12,7 @@ class QrCodeScreen extends GetView<QrCodeController> {
     return Scaffold(
       drawer: const CoachDrawer(),
       backgroundColor: const Color(0xFFF6F6F6),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF0F4C66),
-        elevation: 0,
-        title: Text(
-          'Invite Students',
-          style: context.textTheme.headlineMedium?.copyWith(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: GestureDetector(
-              onTapDown: (details) {},
-              child: Stack(
-                children: [
-                  const CircleAvatar(
-                    backgroundColor: Colors.white,
-                    child: Icon(Icons.person, color: Colors.black),
-                  ),
-                  Text("1"),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+      appBar: const GlobalAppbar(title: 'Invite Students'),
       body: SafeArea(
         child: Column(
           children: [

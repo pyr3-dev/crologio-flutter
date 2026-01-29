@@ -74,7 +74,7 @@ class StudentDrawer extends GetView<StudentDashboardController> {
           Icon(Icons.menu, color: Colors.white, size: 28),
           SizedBox(width: 12),
           Text(
-            'Student',
+            AppConstants.appName,
             style: TextStyle(
               color: Colors.white,
               fontSize: 22,

@@ -7,20 +7,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class SettingScreen extends GetView<SettingController> {
-  SettingScreen({super.key});
-
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  const SettingScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      key: _scaffoldKey,
       drawer: StudentDrawer(),
-      appBar: GlobalAppbar(
-        title: 'Settings',
-        backgroundColor: Color(0xFF1F4D6A),
-        onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
-      ),
+      appBar: const GlobalAppbar(title: 'Settings'),
       backgroundColor: const Color(0xFFF4F6FA),
       body: SafeArea(
         child: Column(
@@ -121,65 +114,6 @@ class SettingScreen extends GetView<SettingController> {
   //     ),
   //   );
   // }
-  Widget _topHeader(BuildContext context) {
-    return Container(
-      height: 72,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: const BoxDecoration(
-        color: Color(0xFF1F4866),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => _scaffoldKey.currentState!.openDrawer(),
-            icon: const Icon(Icons.menu, color: Colors.white),
-          ),
-          const SizedBox(width: 6),
-          const Expanded(
-            child: Text(
-              "Invite Students",
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
-            ),
-          ),
-          Stack(
-            children: [
-              const CircleAvatar(
-                radius: 19,
-                backgroundColor: Colors.white,
-                child: CircleAvatar(
-                  radius: 17,
-                  backgroundImage: AssetImage("assets/images/profile.png"),
-                ),
-              ),
-              Positioned(
-                right: 0,
-                top: 0,
-                child: Container(
-                  height: 16,
-                  width: 16,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    color: Colors.red,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Text(
-                    "1",
-                    style: TextStyle(fontSize: 10, color: Colors.white),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   // ---------------- PROFILE CARD ----------------
   Widget _profileCard(BuildContext context) {
     return Container(

@@ -14,59 +14,7 @@ class CoachDashboardScreen extends GetView<CoachDashboardController> {
     return Scaffold(
       drawer: const CoachDrawer(),
       backgroundColor: CrologioTheme.backgroundColorLight,
-      appBar: AppBar(
-        backgroundColor: CrologioTheme.primaryColor,
-        elevation: 0,
-        title: Text(
-          'Dashboard',
-          style: CrologioTheme.titleLarge.copyWith(
-            color: CrologioTheme.onPrimaryColor,
-          ),
-        ),
-        actions: [
-          Padding(
-            padding: EdgeInsets.only(right: Insets.i12),
-            child: GestureDetector(
-              onTapDown: (details) {
-                controller.openProfileMenu(details.globalPosition);
-              },
-              child: Stack(
-                children: [
-                  CircleAvatar(
-                    backgroundColor: CrologioTheme.onPrimaryColor,
-                    child: Icon(
-                      Icons.person,
-                      color: CrologioTheme.primaryColor,
-                    ),
-                  ),
-                  Obx(() {
-                    if (controller.notificationCount.value == 0) {
-                      return const SizedBox();
-                    }
-                    return Positioned(
-                      right: 0,
-                      top: 0,
-                      child: Container(
-                        padding: EdgeInsets.all(Insets.i4),
-                        decoration: BoxDecoration(
-                          color: CrologioTheme.errorColor,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Text(
-                          controller.notificationCount.value.toString(),
-                          style: CrologioTheme.labelSmall.copyWith(
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+      appBar: const GlobalAppbar(title: 'Dashboard'),
       body: RefreshIndicator(
         onRefresh: controller.refreshAll,
         color: CrologioTheme.primaryColor,

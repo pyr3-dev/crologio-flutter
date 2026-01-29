@@ -7,14 +7,12 @@ class SplashScreen extends GetView<SplashController> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        body: Container(
-          color: context.theme.colorScheme.primary,
-          height: context.sizeHeight,
-          width: context.sizeWidth,
-          child: Center(child: CustomAppLogo()),
-        ),
+    return Scaffold(
+      body: Container(
+        color: context.theme.colorScheme.primary,
+        height: context.sizeHeight,
+        width: context.sizeWidth,
+        child: Center(child: CustomAppLogo()),
       ),
     );
   }

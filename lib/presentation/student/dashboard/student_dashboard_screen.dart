@@ -7,6 +7,7 @@ class StudentDashboardScreen extends GetView<StudentDashboardController> {
   Widget build(BuildContext context) {
     return AppBaseScreen(
       drawer: StudentDrawer(),
+      appBar: const GlobalAppbar(title: 'Dashboard'),
       padding: EdgeInsets.all(0),
       child: Obx(() {
         final user = controller.user.value;
@@ -19,8 +20,6 @@ class StudentDashboardScreen extends GetView<StudentDashboardController> {
 
         return Column(
           children: [
-            DashboardHeader(avatarUrl: avatarUrl),
-
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
@@ -206,52 +205,6 @@ class _InfoRow extends StatelessWidget {
             ),
           ),
           Expanded(child: Text(value, style: context.textTheme.bodyMedium)),
-        ],
-      ),
-    );
-  }
-}
-
-class DashboardHeader extends StatelessWidget {
-  final String? avatarUrl;
-
-  const DashboardHeader({super.key, this.avatarUrl});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      color: context.themeData.colorScheme.primary, // dark blue from screenshot
-      child: Row(
-        children: [
-          InkWell(
-            onTap: () => Scaffold.of(context).openDrawer(),
-            child: Icon(
-              Icons.menu,
-              color: context.themeData.colorScheme.onPrimary,
-              size: 32,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            'Dashboard',
-            style: context.textTheme.titleMedium?.copyWith(
-              color: context.themeData.colorScheme.onPrimary,
-            ),
-          ),
-          const Spacer(),
-          CircleAvatar(
-            radius: 18,
-            backgroundImage: avatarUrl != null
-                ? NetworkImage(avatarUrl!)
-                : null,
-            child: avatarUrl == null
-                ? Icon(
-                    Icons.person,
-                    color: context.themeData.colorScheme.onPrimary,
-                  )
-                : null,
-          ),
         ],
       ),
     );

@@ -49,6 +49,7 @@ export 'package:crologio/widgets/spacing_widget.dart';
 export 'package:crologio/widgets/primary_button.dart';
 export 'package:crologio/widgets/secondary_button.dart';
 export 'package:crologio/widgets/custom_app_bar.dart';
+export 'package:crologio/widgets/global_appbar.dart';
 export 'package:crologio/widgets/custom_app_logo.dart';
 export 'package:crologio/widgets/app_base_screen.dart';
 export 'package:crologio/widgets/circular_animation_indicator.dart';
