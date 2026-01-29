@@ -363,7 +363,7 @@ class CoachStudentsScreen extends GetView<CoachStudentsController> {
                               Icon(Icons.edit, size: 18),
                               SizedBox(width: 8),
                               Text(
-                                "Bearbeiten",
+                                "Edit",
                                 style: TextStyle(fontWeight: FontWeight.w700),
                               ),
                             ],
