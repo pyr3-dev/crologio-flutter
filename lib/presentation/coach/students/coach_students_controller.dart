@@ -137,9 +137,6 @@ class CoachStudentsController extends GetxController {
 
   void onAddStudent() {
     Get.toNamed(AppRoutes.qrCode);
-    ShowCustomToast().showSuccessToast(
-      description: 'Generated QR Code successfully!',
-    );
   }
 
   void onEditStudent(CoachStudent student) {

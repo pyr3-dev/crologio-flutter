@@ -4,6 +4,6 @@ import 'package:get/get.dart';
 class QrCodeBinding extends Bindings {
   @override
   void dependencies() {
-    Get.put(QrCodeController());
+    Get.lazyPut<QrCodeController>(() => QrCodeController());
   }
 }

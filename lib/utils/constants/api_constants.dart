@@ -38,6 +38,17 @@ class ApiConstants {
   static const String freetimeSlots = '/freetime-slots';
   static const String freetimeSlotsMonth = '/freetime-slots/month';
 
+  // QR Code Endpoints
+  static const String generateQRCodeBase = '/coach/generateQRCode';
+  static const String qrLifetimeWithConfirm =
+      '$generateQRCodeBase/lifetime-with-confirm';
+  static const String qr1MonthNoConfirm =
+      '$generateQRCodeBase/1-month-no-confirm';
+  static const String qr1WeekNoConfirm =
+      '$generateQRCodeBase/1-week-no-confirm';
+  static const String qr1DayNoConfirm = '$generateQRCodeBase/1-day-no-confirm';
+  static const String sendInviteLink = '/coach/sendInviteLink';
+
   // Notification Endpoints
   static const String createProfileChangeRequest =
       '/notifications/createProfileChangeRequest';

@@ -442,6 +442,54 @@ class CoachDashboardApiClient {
     }
   }
 
+  Future<String> generateQRCode(String endpoint) async {
+    try {
+      _log.info('CoachDashboardApiClient: Generating QR code');
+
+      final response = await dioClient.dio.get(endpoint);
+
+      _log.info('CoachDashboardApiClient: QR code generated successfully');
+
+      return response.data.toString();
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe(
+        'CoachDashboardApiClient: Unexpected error: $e',
+        e,
+        stackTrace,
+      );
+      throw ApiException('Failed to generate QR code');
+    }
+  }
+
+  Future<void> sendInviteLink({
+    required String studentEmail,
+    required String inviteLink,
+  }) async {
+    try {
+      _log.info('CoachDashboardApiClient: Sending invite link');
+
+      await dioClient.dio.post(
+        ApiConstants.sendInviteLink,
+        data: {'studentEmail': studentEmail, 'inviteLink': inviteLink},
+      );
+
+      _log.info('CoachDashboardApiClient: Invite link sent successfully');
+    } on DioException catch (e) {
+      handleDioError(e);
+      rethrow;
+    } catch (e, stackTrace) {
+      _log.severe(
+        'CoachDashboardApiClient: Unexpected error: $e',
+        e,
+        stackTrace,
+      );
+      throw ApiException('Failed to send invite link');
+    }
+  }
+
   Future<void> createProfileChangeRequest({
     required String receiverId,
     required String message,
