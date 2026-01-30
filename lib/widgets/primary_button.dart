@@ -1,6 +1,5 @@
 // Primary Button Widget (Handles both Active and Inactive states)
 
-
 import '../export.dart';
 
 class PrimaryButton extends StatelessWidget {
@@ -24,8 +23,7 @@ class PrimaryButton extends StatelessWidget {
     this.padding,
     this.activeIconColor,
     this.activeBackgroundColor = CrologioTheme.secondaryColor, // Byzantine Blue
-    this.inactiveBackgroundColor =
-        CrologioTheme.onPrimaryColor, // Light Grey
+    this.inactiveBackgroundColor = CrologioTheme.onPrimaryColor, // Light Grey
     this.activeTextStyle,
     this.inactiveTextStyle,
     this.icon,

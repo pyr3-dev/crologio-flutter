@@ -1,7 +1,55 @@
 class ApiConstants {
   //Base Endpoints
   static const String baseUrl = 'https://crologio.de/api';
+
   // Authentication Endpoints
   static const String loginApiEndPoint = '/auth/login';
   static const String registerApiEndPoint = '/auth/register';
+
+  // Coach Schedule Endpoints
+  static const String getSchedules = '/coach/getSchedules';
+  static const String addSchedule = '/coach/addSchedule';
+  static const String addSchedules = '/coach/addSchedules';
+  static const String deleteSchedule = '/coach/deleteSchedule';
+
+  // Coach Vacation Endpoints
+  static const String getVacations = '/coach/getVacations';
+
+  // Coach Student Endpoints
+  static const String getStudents = '/coach/getStudents';
+  static const String getStudentsData = '/coach/getStudentsData';
+  static const String deleteStudent = '/coach/students';
+
+  // Coach Group Endpoints
+  static const String getGroups = '/coach/getGroups';
+  static const String deleteGroupSessions = '/coach/deleteGroupSessions';
+  static const String updateColorOfGroup = '/coach/updateColorOfGroup';
+
+  // Coach Summary Endpoints
+  static const String getSummary = '/coach/getSummary';
+
+  // Invoice Endpoints
+  static const String createInvoiceForScheduleId =
+      '/invoice/createInvoiceForScheduleId';
+  static const String markAsPaid = '/invoice/markAsPaid';
+  static const String sendEmail = '/coach/sendEmail';
+
+  // Freetime Slots Endpoints
+  static const String freetimeSlots = '/freetime-slots';
+  static const String freetimeSlotsMonth = '/freetime-slots/month';
+
+  // QR Code Endpoints
+  static const String generateQRCodeBase = '/coach/generateQRCode';
+  static const String qrLifetimeWithConfirm =
+      '$generateQRCodeBase/lifetime-with-confirm';
+  static const String qr1MonthNoConfirm =
+      '$generateQRCodeBase/1-month-no-confirm';
+  static const String qr1WeekNoConfirm =
+      '$generateQRCodeBase/1-week-no-confirm';
+  static const String qr1DayNoConfirm = '$generateQRCodeBase/1-day-no-confirm';
+  static const String sendInviteLink = '/coach/sendInviteLink';
+
+  // Notification Endpoints
+  static const String createProfileChangeRequest =
+      '/notifications/createProfileChangeRequest';
 }

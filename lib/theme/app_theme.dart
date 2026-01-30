@@ -30,7 +30,7 @@ class CrologioTheme {
   ); // M3/onSecondaryContainer
 
   // Tertiary Colors
-  static const Color tertiaryColor = Color(0xFF0066CC); // M3/tertiary
+  static const Color tertiaryColor = Color(0xFF3C1933); // M3/tertiary
   static const Color onTertiaryColor = Color(0xFFFFFFFF); // M3/onTertiary
   static const Color tertiaryContainerColor = Color(
     0xFFD9E2FF,
@@ -199,7 +199,7 @@ class CrologioTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-
+      dividerColor: Colors.transparent,
       // Color Scheme
       colorScheme: ColorScheme.light(
         primary: primaryColor, // M3/primary
@@ -404,7 +404,7 @@ class CrologioTheme {
         }),
         trackColor: MaterialStateProperty.resolveWith((states) {
           if (states.contains(MaterialState.selected)) {
-            return primaryColor.withOpacity(0.5);
+            return primaryColor.withValues(alpha: 0.5);
           }
           return outlineVariantColor;
         }),
@@ -487,6 +487,7 @@ extension TypographyExt on BuildContext {
   TextTheme get typography => Theme.of(this).textTheme;
   ColorScheme get colors => Theme.of(this).colorScheme;
 }
+
 /* import '../export.dart';
 
 /// A class that contains all theme configurations for the application.

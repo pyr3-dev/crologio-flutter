@@ -20,6 +20,7 @@ class AppInitializer {
 
     // Initialize GetIt dependencies
     await initDependenciesAppCoreUtils();
+    // await dioClient.ensureInitialized();
 
     // Lock device orientation to portrait mode
     await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);

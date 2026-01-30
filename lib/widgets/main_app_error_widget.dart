@@ -1,4 +1,3 @@
-
 import '../export.dart';
 
 class ErrorScreen extends StatelessWidget {
@@ -133,8 +132,7 @@ class ErrorScreen extends StatelessWidget {
                               const GetSnackBar(
                                 message: 'Error details copied to clipboard',
                                 duration: Duration(seconds: 2),
-                                backgroundColor:
-                                    CrologioTheme.secondaryColor,
+                                backgroundColor: CrologioTheme.secondaryColor,
                               ),
                             );
                           }

@@ -1,4 +1,3 @@
-
 /// Base class for all API-related exceptions.
 class ApiException implements Exception {
   final String message;

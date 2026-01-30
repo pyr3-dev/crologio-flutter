@@ -18,8 +18,8 @@ class SecondaryButton extends StatelessWidget {
     super.key,
     required this.text,
     this.onPressed,
-    this.backgroundColor, // Alice Blue
-    this.borderColor = CrologioTheme.primaryColor, // Byzantine Blue
+    this.backgroundColor,
+    this.borderColor = CrologioTheme.primaryColor,
     this.textStyle,
     this.icon,
     this.isLoading = false,
@@ -43,7 +43,7 @@ class SecondaryButton extends StatelessWidget {
           foregroundColor: borderColor,
           side: BorderSide(color: borderColor, width: AppSizes.s1),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.r30),
+            borderRadius: BorderRadius.circular(AppRadius.r10),
           ),
           padding: padding ?? EdgeInsets.symmetric(horizontal: Insets.i16),
         ),
@@ -69,7 +69,7 @@ class SecondaryButton extends StatelessWidget {
                           context.textTheme.titleMedium?.copyWith(
                             color: borderColor,
                             fontWeight: FontWeight.bold,
-                            fontSize: AppSizes.s18,
+                            fontSize: AppSizes.s16,
                           ),
                     ),
                   ),

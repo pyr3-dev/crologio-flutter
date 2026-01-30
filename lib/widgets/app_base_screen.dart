@@ -29,23 +29,19 @@ class AppBaseScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      key: key,
-      child: Scaffold(
-        backgroundColor:
-            scaffoldBackgroundColor ??
-            context.themeData.scaffoldBackgroundColor,
-        drawer: drawer,
-        appBar: appBar,
-        resizeToAvoidBottomInset: resizeToAvoidBottomInset,
-        body: Padding(
-          padding: padding ?? EdgeInsets.all(Insets.i16),
-          child: child,
-        ),
-        bottomNavigationBar: bottomNavigationBar,
-        floatingActionButton: floatingActionButton,
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+    return Scaffold(
+      backgroundColor:
+          scaffoldBackgroundColor ?? context.themeData.scaffoldBackgroundColor,
+      drawer: drawer,
+      appBar: appBar,
+      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+      body: Padding(
+        padding: padding ?? EdgeInsets.all(Insets.i16),
+        child: child,
       ),
+      bottomNavigationBar: bottomNavigationBar,
+      floatingActionButton: floatingActionButton,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }

@@ -1,4 +1,3 @@
-
 import '../export.dart';
 
 typedef CommandAction0<T> = Future<Result<T>> Function();
