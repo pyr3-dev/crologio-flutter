@@ -11,7 +11,8 @@
             "program": "lib/main.dart",
             "flutterMode": "debug",
             "noDebug": true //when noDebug is true run without debugging when noDebug is false run with debugging
-        },
+        }
+        /* ,
         {
             "name": "Crologio (web mode)",
             "request": "launch",
@@ -19,6 +20,6 @@
             "program": "lib/main.dart",
             "flutterMode": "debug",
             "noDebug": true //when noDebug is true run without debugging when noDebug is false run with debugging
-        }
+        } */
     ]
 }

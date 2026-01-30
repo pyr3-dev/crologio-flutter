@@ -23,7 +23,7 @@ class DioClient {
         receiveTimeout: const Duration(minutes: AppConstants.requestTimeout),
         // Important for cookie handling
         followRedirects: false,
-        validateStatus: (status) => status! < 500,
+        // validateStatus: (status) => status! < 500,
       ),
     );
 
@@ -71,16 +71,6 @@ class DioClient {
               'Received Set-Cookie header(s): ${setCookieHeaders.length} cookie(s)',
             );
           }
-
-          if (response.statusCode == 401) {
-            RequestOptions originalRequest = response.requestOptions;
-            throw DioException(
-              requestOptions: originalRequest,
-              response: response,
-              error: 'Unauthorized',
-              type: DioExceptionType.badResponse,
-            );
-          }
           return handler.next(response);
         },
         onError: (DioException e, handler) async {
@@ -89,9 +79,9 @@ class DioClient {
             _log.warning('Error Response Data: ${e.response?.data}');
           }
 
-          if (e.response?.statusCode == 401 &&
-              e.response?.requestOptions.uri.path != '/api/auth/login') {
+          if (e.response?.statusCode == 403) {
             _log.warning('LOGOUT: ${e.response?.data}');
+            Get.closeAllSnackbars();
 
             // Clear all cookies on logout
             await clearCookies();
@@ -130,7 +120,7 @@ class DioClient {
 
       // Create persistent cookie jar
       _cookieJar = PersistCookieJar(
-        ignoreExpires: true, // Keep cookies even if expired
+        ignoreExpires: false, // Keep cookies even if expired
         storage: FileStorage(cookiePath),
       );
 
