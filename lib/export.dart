@@ -63,7 +63,8 @@ export 'package:crologio/widgets/calendar_widgets/calendar_header.dart';
 
 // Models
 export 'package:crologio/models/login_response.dart';
-
+export 'package:crologio/models/dashboard/schedule_response.dart';
+export 'package:crologio/presentation/coach/dashboard/widget/add_schedule_dialog.dart';
 // APIs
 export 'package:crologio/apis/auth_api_client.dart';
 export 'package:crologio/apis/coach_dashboard_api_client.dart';
@@ -90,3 +91,4 @@ export 'package:crologio/presentation/coach/drawer/coach_drawer.dart';
 export 'package:crologio/presentation/student/dashboard/student_dashboard_binding.dart';
 export 'package:crologio/presentation/student/dashboard/student_dashboard_controller.dart';
 export 'package:crologio/presentation/student/dashboard/student_dashboard_screen.dart';
+export 'package:crologio/presentation/coach/dashboard/widget/schedule_card.dart';

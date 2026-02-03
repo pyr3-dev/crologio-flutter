@@ -9,10 +9,10 @@ class LoginController extends GetxController {
 
   // Text controllers
   final TextEditingController emailController = TextEditingController(
-    // text: "jjustoe04@gmail.com",
+    text: "jjustoe04@gmail.com",
   );
   final TextEditingController passwordController = TextEditingController(
-    // text: "123",
+    text: "123",
   );
   final isPasswordHidden = true.obs;
 

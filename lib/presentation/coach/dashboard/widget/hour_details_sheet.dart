@@ -1,8 +1,6 @@
-import 'package:crologio/models/dashboard/schedule_response.dart';
 import 'package:crologio/presentation/coach/dashboard/widget/schedule_action_dialog.dart';
 import 'package:crologio/export.dart';
 import 'schedule_card.dart';
-import 'add_schedule_dialog.dart';
 import 'empty_widgets.dart';
 
 class HourDetailsSheet extends GetView<CoachDashboardController> {
