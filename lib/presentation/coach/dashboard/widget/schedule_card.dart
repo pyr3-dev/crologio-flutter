@@ -137,7 +137,7 @@ class ScheduleCard extends GetView<CoachDashboardController> {
             ),
             SizedBox(width: Insets.i4),
             Text(
-              DateFormat('HH:mm').format(schedule.scheduledAt),
+              DateFormat('HH:mm').format(schedule.scheduledAt.toLocal()),
               style: CrologioTheme.bodySmall.copyWith(
                 color: CrologioTheme.onSurfaceVariantColor,
               ),

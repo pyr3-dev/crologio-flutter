@@ -1,4 +1,3 @@
-import 'package:crologio/models/dashboard/schedule_response.dart';
 import 'package:intl/intl.dart';
 import 'package:crologio/export.dart';
 import 'schedule_card.dart';

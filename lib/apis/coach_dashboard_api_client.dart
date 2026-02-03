@@ -1,4 +1,4 @@
-// lib/apis/schedule_api_client.dart
+//lib/apis/coach_dashboard_api_client.dart
 import 'package:crologio/models/dashboard/schedule_response.dart';
 import 'package:crologio/models/coach/coach_student_response.dart';
 import '../../export.dart';
