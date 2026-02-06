@@ -1,30 +1,61 @@
-import 'package:crologio/presentation/coach/club_detail/club_detail_model.dart';
-import 'package:get/get.dart';
+import 'package:crologio/presentation/coach/clubs/club_model.dart';
+import 'package:crologio/export.dart';
 
 class ClubDetailController extends GetxController {
-  late ClubDetailModel club;
+  final _log = Logger('ClubDetailController');
+
+  late Rx<ClubUIModel> club;
+  final isSending = false.obs;
 
   @override
   void onInit() {
     super.onInit();
+    _initializeDummyClub();
+  }
 
-    // Static Dummy data
-    club = ClubDetailModel(
-      name: "Joshua Justo",
-      description:
-          "A club from Berlin that has a lot to offer and with well maintained courts A club from Berlin that has a lot to offer and with well maintained courts",
-      location: "Berlin",
-      priceRange: "100 - 200",
-      membersRange: "5-10 members",
-      avatar: "assets/images/profile.png",
-      courts: [
-        "assets/images/hero_platinum.png",
-        "assets/images/italy.png",
-        "assets/images/bangkok.png",
-        "assets/images/hero_platinum.png",
-        "assets/images/italy.png",
-        "assets/images/bangkok.png",
-      ],
-    );
+  /// Initialize with dummy data
+  void _initializeDummyClub() {
+    club = ClubUIModel(
+      id: '',
+      title: "Club Details",
+      description: "Loading club details...",
+      location: "Location",
+      houseNumber: '',
+      city: '',
+      street: '',
+      price: "N/A",
+      clubLevel: "N/A",
+      imageUrl: "assets/images/placeholder.png",
+    ).obs;
+  }
+
+  /// Set club data from ClubUIModel
+  void setClub(ClubUIModel selectedClub) {
+    club.value = selectedClub;
+  }
+
+  /// Send inquiry to the club
+  Future<void> sendInquiry() async {
+    try {
+      isSending.value = true;
+      final clubData = club.value;
+
+      _log.info('ClubDetailController: Sending inquiry to ${clubData.title}');
+
+      await clubApiClient.sendLinkRequest(clubData.id);
+
+      _log.info('ClubDetailController: Inquiry sent successfully');
+
+      ShowCustomToast().showSuccessToast(
+        description: 'Inquiry sent to ${clubData.title}',
+      );
+    } catch (e) {
+      _log.severe('ClubDetailController: Failed to send inquiry', e);
+      ShowCustomToast().showErrorToast(
+        description: 'Failed to send inquiry. Please try again.',
+      );
+    } finally {
+      isSending.value = false;
+    }
   }
 }

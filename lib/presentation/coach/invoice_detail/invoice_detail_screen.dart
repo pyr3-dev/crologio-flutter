@@ -13,21 +13,51 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
       drawer: CoachDrawer(),
       backgroundColor: const Color(0xFFF4F6FA),
       appBar: const GlobalAppbar(title: 'Invoice Detail'),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _topHeader(context),
-            const SizedBox(height: 16),
-            Expanded(child: _invoiceCard(context)),
-          ],
-        ),
-      ),
+      body: Obx(() {
+        if (controller.isLoading.value) {
+          return Center(
+            child: CircularAnimationIndicator(
+              size: 50,
+              color: CrologioTheme.primaryColor,
+            ),
+          );
+        }
+
+        if (controller.errorMessage.value != null) {
+          return _errorState(
+            message: controller.errorMessage.value!,
+            onRetry: controller.refreshInvoices,
+          );
+        }
+
+        final invoice = controller.invoice.value;
+        if (invoice == null) {
+          return _emptyState();
+        }
+
+        return RefreshIndicator(
+          onRefresh: controller.refreshInvoices,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: SafeArea(
+              child: Column(
+                children: [
+                  _topHeader(context, invoice),
+                  const SizedBox(height: 16),
+                  _invoiceCard(context, invoice),
+                  const SizedBox(height: 80),
+                ],
+              ),
+            ),
+          ),
+        );
+      }),
       bottomNavigationBar: _bottomBar(context),
     );
   }
 
   // ---------------- TOP HEADER ----------------
-  Widget _topHeader(BuildContext context) {
+  Widget _topHeader(BuildContext context, InvoiceResponse invoice) {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
       decoration: const BoxDecoration(
@@ -38,11 +68,14 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
         children: [
           Row(
             children: [
-              Text(
-                "Joshua Justo",
-                style: context.textTheme.headlineSmall?.copyWith(
-                  color: Colors.white,
-                  fontSize: 16,
+              Expanded(
+                child: Text(
+                  '${invoice.coach.firstName} ${invoice.coach.lastName}',
+                  style: context.textTheme.headlineSmall?.copyWith(
+                    color: Colors.white,
+                    fontSize: 16,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 20),
@@ -57,11 +90,14 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
                 ),
               ),
               const SizedBox(width: 20),
-              Text(
-                "Student Man",
-                style: context.textTheme.headlineSmall?.copyWith(
-                  color: Colors.white,
-                  fontSize: 16,
+              Expanded(
+                child: Text(
+                  '${invoice.student.firstName} ${invoice.student.lastName}',
+                  style: context.textTheme.headlineSmall?.copyWith(
+                    color: Colors.white,
+                    fontSize: 16,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -71,14 +107,14 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                "Dec 20, 2025",
+                invoice.formattedDate,
                 style: context.textTheme.bodySmall?.copyWith(
                   color: Colors.white,
                 ),
               ),
               const SizedBox(width: 24),
               Text(
-                "10:00 - 12:00",
+                invoice.formattedTime,
                 style: context.textTheme.bodySmall?.copyWith(
                   color: Colors.white,
                 ),
@@ -92,7 +128,7 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
 
   // ---------------- CARD ----------------
 
-  Widget _invoiceCard(BuildContext context) {
+  Widget _invoiceCard(BuildContext context, InvoiceResponse invoice) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
@@ -128,7 +164,7 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      "Joshua Justo",
+                      '${invoice.coach.firstName} ${invoice.coach.lastName}',
                       style: context.textTheme.labelLarge?.copyWith(
                         color: Colors.black,
 
@@ -138,9 +174,9 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
                     ),
                     const SizedBox(height: 6),
 
-                    _tag(context, "coach", const Color(0xFFFFD977)),
+                    _tag(context, "Coach", const Color(0xFFFFD977)),
                     const SizedBox(height: 10),
-                    _greyText(context, "jjustoe04@gmail.com"),
+                    _greyText(context, invoice.coach.email),
                     const SizedBox(height: 6),
                     _greyText(context, "12 A\nwo10 bul"),
                   ],
@@ -157,21 +193,15 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
                         "INVOICE",
                         style: context.textTheme.headlineMedium?.copyWith(
                           color: Colors.black,
-
-                          // fontSize: 16,
                           fontWeight: FontWeight.w500,
                         ),
-                        // style: TextStyle(
-                        //   fontSize: 30,
-                        //   fontWeight: FontWeight.w900,
-                        //   letterSpacing: 0.5,
-                        // ),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        "Invoice ID: #CEB61847",
+                        "Invoice ID: #${invoice.id.substring(invoice.id.length - 8, invoice.id.length).toUpperCase()}",
                         style: context.textTheme.labelLarge?.copyWith(
                           fontWeight: FontWeight.w500,
+
                           color: Colors.black.withValues(alpha: 0.45),
                         ),
                       ),
@@ -208,7 +238,7 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
                           ),
                           const SizedBox(width: 10),
                           Text(
-                            "30",
+                            invoice.amount,
                             style: context.textTheme.headlineSmall?.copyWith(
                               color: Colors.black,
                             ),
@@ -221,13 +251,13 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
                       _infoRow(
                         context,
                         "assets/images/Calendar.png",
-                        "Dec 20, 2025",
+                        invoice.formattedDate,
                       ),
                       const SizedBox(height: 10),
                       _infoRow(
                         context,
                         "assets/images/squareClock.png",
-                        "10:00 - 12:00",
+                        invoice.formattedTime,
                       ),
 
                       const SizedBox(height: 14),
@@ -242,10 +272,13 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
                           ),
                           SizedBox(width: 4),
                           Text(
-                            "Sent",
-
+                            invoice.displayStatus,
                             style: context.textTheme.labelSmall?.copyWith(
-                              color: Color(0xFF5664FF),
+                              color: invoice.displayStatus == "Paid"
+                                  ? Colors.green
+                                  : invoice.displayStatus == "Unpaid"
+                                  ? Colors.red
+                                  : Colors.orange,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -267,159 +300,131 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
             const SizedBox(height: 14),
 
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Left student profile
                 Expanded(
                   child: Column(
-                    // crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 60),
                       CircleAvatar(
                         radius: 46,
                         backgroundImage: const AssetImage(
                           "assets/images/sec_person.png",
                         ),
                       ),
-                      // const SizedBox(height: 12),
-                      // Text(
-                      //   "Student Man",
-                      //   style: context.textTheme.labelLarge?.copyWith(
-                      //     fontWeight: FontWeight.w500,
-                      //   ),
-                      // ),
-                      // const SizedBox(height: 6),
-                      // _tag(context, "student", const Color(0xFF88F58A)),
-                      // const SizedBox(height: 10),
-                      // _greyText(context, "jjustoe04@gmail.com"),
-                      // const SizedBox(height: 6),
-                      // _greyText(context, "12 A\nwo10 bul"),
+                      const SizedBox(height: 12),
+                      Text(
+                        invoice.studentName,
+                        style: context.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      _tag(context, "Student", const Color(0xFF88F58A)),
+                      const SizedBox(height: 10),
+                      _greyText(context, invoice.student.email),
                     ],
                   ),
                 ),
 
-                const SizedBox(width: 14),
+                const SizedBox(width: 8),
 
                 // Right breakdown box
-                Container(
-                  width: 175,
-                  padding: const EdgeInsets.only(
-                    left: 10,
-                    right: 10,
-                    bottom: 10,
-                  ),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.only(
+                      left: 10,
+                      right: 10,
+                      bottom: 10,
+                    ),
 
-                  child: Column(
-                    children: [
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 7,
-                          horizontal: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF3F3F3),
-                          // borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: const Text(
-                          "Breakdown",
-                          style: TextStyle(fontWeight: FontWeight.w900),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-
-                      Stack(
-                        children: [
-                          Column(
-                            children: [
-                              _breakRow(context, "Session Fee", "€25.21"),
-                              const SizedBox(height: 12),
-                              _breakRow(context, "Tax", "€4.79"),
-                              const SizedBox(height: 12),
-                              _breakRow(context, "Total", "€30.00", bold: true),
-                            ],
+                    child: Column(
+                      children: [
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 7,
+                            horizontal: 10,
                           ),
-                          Positioned(
-                            top: 2,
-                            bottom: 2,
-                            right: 60, // ✅ value ke left me line
-                            child: Container(
-                              width: 1,
-                              color: Colors.black.withValues(alpha: 0.35),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF3F3F3),
+                          ),
+                          child: const Text(
+                            "Breakdown",
+                            style: TextStyle(fontWeight: FontWeight.w900),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+
+                        Stack(
+                          children: [
+                            Column(
+                              children: [
+                                _breakRow(
+                                  context,
+                                  "Session Fee",
+                                  invoice.amount,
+                                ),
+                                const SizedBox(height: 12),
+                                _breakRow(context, "Tax", "€4.79"),
+                                const SizedBox(height: 12),
+                                _breakRow(
+                                  context,
+                                  "Total",
+                                  "€30.00",
+                                  bold: true,
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
-                      ),
-
-                      // Divider(thickness: 1, color: Colors.black),
-                      // Container(
-                      //   height: 1,
-                      //   width: double.infinity,
-                      //   color: Colors.black.withValues(alpha: 0.12),
-                      // ),
-                      // const SizedBox(height: 12),
-                    ],
+                            Positioned(
+                              top: 2,
+                              bottom: 2,
+                              right: 80, // ✅ value ke left me line
+                              child: Container(
+                                width: 1,
+                                color: Colors.black.withValues(alpha: 0.35),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
             ),
 
-            // const SizedBox(height: 34),
-
             // ---------------- LOGO SECTION ----------------
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  children: [
-                    Text(
-                      "Student Man",
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8.0),
+                    child: Text(
+                      "Logo",
+                      style: context.textTheme.headlineMedium?.copyWith(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Image.asset("assets/images/logo.png", height: 52, width: 52),
+
+                  const SizedBox(height: 10),
+                  InkWell(
+                    onTap: controller.onChangeLogo,
+                    child: Text(
+                      "Change",
                       style: context.textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF9F31FF),
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    _tag(context, "student", const Color(0xFF88F58A)),
-                    const SizedBox(height: 10),
-                    _greyText(context, "jjustoe04@gmail.com"),
-                    const SizedBox(height: 6),
-                    _greyText(context, "12 A\nwo10 bul"),
-                  ],
-                ),
-
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8.0),
-                        child: Text(
-                          "Logo",
-                          style: context.textTheme.headlineMedium?.copyWith(),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Image.asset(
-                        "assets/images/logo.png",
-                        height: 52,
-                        width: 52,
-                      ),
-
-                      const SizedBox(height: 10),
-                      InkWell(
-                        onTap: controller.onChangeLogo,
-                        child: Text(
-                          "Change",
-                          style: context.textTheme.labelLarge?.copyWith(
-                            color: Color(0xFF9F31FF),
-                          ),
-                        ),
-                      ),
-                    ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
 
             // const SizedBox(height: 90),
@@ -507,15 +512,7 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
       style: context.textTheme.labelSmall?.copyWith(
         fontWeight: FontWeight.w500,
         color: Colors.black.withValues(alpha: 0.45),
-
-        // fontWeight: active ? FontWeight.w800 : FontWeight.w500,
       ),
-      // style: TextStyle(
-      //   fontSize: 12,
-      //   height: 1.3,
-      //   fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
-      //   color: Colors.black.withValues(alpha: 0.45),
-      // ),
     );
   }
 
@@ -592,6 +589,43 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _errorState({required String message, required VoidCallback onRetry}) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.error_outline, size: 64, color: Colors.red.shade400),
+          const SizedBox(height: 16),
+          const Text('Error Loading Invoices'),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Text(message, textAlign: TextAlign.center),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Retry'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _emptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.receipt_outlined, size: 64, color: Colors.grey.shade400),
+          const SizedBox(height: 16),
+          const Text('No Invoices Found'),
+        ],
       ),
     );
   }

@@ -19,6 +19,7 @@ import 'package:crologio/presentation/coach/club_detail/club_detail_binding.dart
 import 'package:crologio/presentation/coach/club_detail/club_detail_screen.dart';
 import 'package:crologio/presentation/coach/invoices/invoice_binding.dart';
 import 'package:crologio/presentation/coach/invoices/invoice_screen.dart';
+import 'package:crologio/presentation/coach/invoice_detail/invoice_detail_binding.dart';
 import 'package:crologio/presentation/coach/invoice_detail/invoice_detail_screen.dart';
 import 'package:crologio/presentation/coach/qr_code/qr_code_binding.dart';
 import 'package:crologio/presentation/coach/qr_code/qr_code_screen.dart';
@@ -96,7 +97,7 @@ class AppPages {
       name: AppRoutes.invoiceDetail,
       transition: Transition.noTransition,
       page: () => const InvoiceDetailScreen(),
-      binding: InvoiceBinding(),
+      binding: InvoiceDetailBinding(),
     ),
     GetPage(
       name: AppRoutes.qrCode,

@@ -52,4 +52,12 @@ class ApiConstants {
   // Notification Endpoints
   static const String createProfileChangeRequest =
       '/notifications/createProfileChangeRequest';
+  static const String linkRequest = '/notifications/linkRequest';
+
+  // Club Endpoints
+  static const String fetchAllClubs = '/club/fetchAllClubs';
+
+  // Invoice Endpoints
+  static const String fetchInvoicesByCoachId = '/coach/invoices';
+  static const String fetchUserById = '/user';
 }

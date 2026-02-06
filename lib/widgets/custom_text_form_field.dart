@@ -15,7 +15,7 @@ class CustomTextField extends StatelessWidget {
   final double? height;
   final double? width;
   final int? maxLines;
-  final ValueChanged? onChanged;
+  final ValueChanged<String>? onChanged;
   final void Function()? onTogglePassword;
   final int? maxLength;
   final TextEditingController? editingController;
