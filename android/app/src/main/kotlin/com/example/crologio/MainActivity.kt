@@ -1,4 +1,4 @@
-package com.example.crologio
+package com.anonymous.CoachAppreactnative
 
 import io.flutter.embedding.android.FlutterActivity
 
