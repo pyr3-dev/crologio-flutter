@@ -27,8 +27,7 @@ mixin _$InvoiceResponse {
   String get amount => throw _privateConstructorUsedError;
   String get currency => throw _privateConstructorUsedError;
   bool get useTax => throw _privateConstructorUsedError;
-  String get status =>
-      throw _privateConstructorUsedError; // paid, unpaid, email_sent
+  String get status => throw _privateConstructorUsedError;
   DateTime get createdAt => throw _privateConstructorUsedError;
   DateTime get updatedAt => throw _privateConstructorUsedError;
   DateTime get date => throw _privateConstructorUsedError;
@@ -391,7 +390,6 @@ class _$InvoiceResponseImpl implements _InvoiceResponse {
   final bool useTax;
   @override
   final String status;
-  // paid, unpaid, email_sent
   @override
   final DateTime createdAt;
   @override
@@ -522,7 +520,7 @@ abstract class _InvoiceResponse implements InvoiceResponse {
   @override
   bool get useTax;
   @override
-  String get status; // paid, unpaid, email_sent
+  String get status;
   @override
   DateTime get createdAt;
   @override

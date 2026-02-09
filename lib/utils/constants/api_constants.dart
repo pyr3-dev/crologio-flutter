@@ -60,4 +60,7 @@ class ApiConstants {
   // Invoice Endpoints
   static const String fetchInvoicesByCoachId = '/coach/invoices';
   static const String fetchUserById = '/user';
+  static const String invoiceLogoUpload = '/s3/invoiceLogo';
+  static const String sendInvoiceEmail = '/coach/sendEmail';
+  static const String markInvoiceAsPaid = '/invoice/markAsPaid';
 }

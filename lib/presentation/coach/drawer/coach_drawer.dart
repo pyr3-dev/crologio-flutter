@@ -51,11 +51,7 @@ class CoachDrawer extends GetView<CoachDashboardController> {
                     icon: Icons.receipt_long,
                     title: 'Invoices',
                     onTap: () {
-                      Get.snackbar(
-                        'Invoices',
-                        'Invoices screen is not implemented yet',
-                      );
-                      // Get.toNamed(AppRoutes.invoices);
+                      Get.toNamed(AppRoutes.invoices);
                     },
                   ),
                   _drawerItem(

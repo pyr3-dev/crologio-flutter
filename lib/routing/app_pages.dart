@@ -96,7 +96,7 @@ class AppPages {
     GetPage(
       name: AppRoutes.invoiceDetail,
       transition: Transition.noTransition,
-      page: () => const InvoiceDetailScreen(),
+      page: () => InvoiceDetailScreen(),
       binding: InvoiceDetailBinding(),
     ),
     GetPage(

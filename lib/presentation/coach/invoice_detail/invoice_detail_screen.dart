@@ -2,6 +2,7 @@
 
 import 'package:crologio/export.dart';
 import 'package:crologio/presentation/coach/invoice_detail/invoice_detail_controller.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 
 class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
   const InvoiceDetailScreen({super.key});
@@ -158,9 +159,12 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
                   children: [
                     CircleAvatar(
                       radius: 46,
-                      backgroundImage: const AssetImage(
-                        "assets/images/person.png",
-                      ),
+                      backgroundImage: invoice.coach.profilePictureUrl == null
+                          ? AssetImage(AssetConstants.placeholderPNG)
+                          : NetworkImage(
+                              AppConstants.s3AvatarUrl +
+                                  invoice.coach.profilePictureUrl!,
+                            ),
                     ),
                     const SizedBox(height: 12),
                     Text(
@@ -304,20 +308,27 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Left student profile
-                Expanded(
+                Flexible(
+                  flex: 1,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       CircleAvatar(
                         radius: 46,
-                        backgroundImage: const AssetImage(
-                          "assets/images/sec_person.png",
-                        ),
+                        backgroundImage:
+                            invoice.student.profilePictureUrl == null
+                            ? AssetImage(AssetConstants.placeholderPNG)
+                            : NetworkImage(
+                                AppConstants.s3AvatarUrl +
+                                    invoice.coach.profilePictureUrl!,
+                              ),
                       ),
                       const SizedBox(height: 12),
                       Text(
                         invoice.studentName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: context.textTheme.labelLarge?.copyWith(
                           fontWeight: FontWeight.w500,
                         ),
@@ -366,15 +377,19 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
                                 _breakRow(
                                   context,
                                   "Session Fee",
-                                  invoice.amount,
+                                  "€${_calculateSessionFee(invoice.amount)}",
                                 ),
                                 const SizedBox(height: 12),
-                                _breakRow(context, "Tax", "€4.79"),
+                                _breakRow(
+                                  context,
+                                  "Tax",
+                                  "€${_calculateTax(invoice.amount)}",
+                                ),
                                 const SizedBox(height: 12),
                                 _breakRow(
                                   context,
                                   "Total",
-                                  "€30.00",
+                                  "€${invoice.amount}",
                                   bold: true,
                                 ),
                               ],
@@ -397,11 +412,97 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
               ],
             ),
 
+            // ----- PAYMENT INFO SECTION ----------------
+            const SizedBox(height: 24),
+            Text(
+              "Payment Information",
+              style: context.textTheme.headlineMedium?.copyWith(),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              constraints: const BoxConstraints(minHeight: 250),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.grey.shade300, width: 1),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  QuillSimpleToolbar(
+                    controller: controller.quillController,
+                    config: QuillSimpleToolbarConfig(
+                      showBoldButton: true,
+                      showItalicButton: true,
+                      showUnderLineButton: true,
+                      showStrikeThrough: true,
+                      showInlineCode: true,
+                      showColorButton: false,
+                      showBackgroundColorButton: true,
+                      showSearchButton: false,
+                      multiRowsDisplay: true,
+                    ),
+                  ),
+                  SizedBox(
+                    height: 250,
+                    child: QuillEditor(
+                      config: QuillEditorConfig(
+                        padding: const EdgeInsets.all(12),
+                        placeholder: "Add payment notes here...",
+                        autoFocus: false,
+                        expands: false,
+                      ),
+                      controller: controller.quillController,
+                      scrollController: controller.scrollController,
+                      focusNode: controller.focusNode,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Obx(
+              () => SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: controller.isUpdatingPaymentInfo.value
+                      ? null
+                      : controller.updatePaymentInfo,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF1F4866),
+                    disabledBackgroundColor: Colors.grey.shade400,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: controller.isUpdatingPaymentInfo.value
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Update Payment Information',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                ),
+              ),
+            ),
             // ---------------- LOGO SECTION ----------------
+            const SizedBox(height: 24),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8.0),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(right: 8.0),
@@ -411,16 +512,73 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Image.asset("assets/images/logo.png", height: 52, width: 52),
+                  Obx(() {
+                    final logoUrl =
+                        controller.userData.value?.finalInvoiceLogoUrl;
+                    return logoUrl != null && logoUrl.isNotEmpty
+                        ? Image.network(
+                            logoUrl,
+                            height: 100,
+                            width: 100,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Image.asset(
+                                AssetConstants.placeholderPNG,
+                                height: 100,
+                                width: 100,
+                                fit: BoxFit.contain,
+                              );
+                            },
+                            loadingBuilder: (context, child, loadingProgress) {
+                              if (loadingProgress == null) return child;
+                              return Container(
+                                height: 100,
+                                width: 100,
+                                alignment: Alignment.center,
+                                child: SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      CrologioTheme.primaryColor,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          )
+                        : Image.asset(
+                            "assets/images/logo.png",
+                            height: 52,
+                            width: 52,
+                            fit: BoxFit.contain,
+                          );
+                  }),
 
                   const SizedBox(height: 10),
-                  InkWell(
-                    onTap: controller.onChangeLogo,
-                    child: Text(
-                      "Change",
-                      style: context.textTheme.labelLarge?.copyWith(
-                        color: Color(0xFF9F31FF),
-                      ),
+                  Obx(
+                    () => InkWell(
+                      onTap: controller.isUploadingLogo.value
+                          ? null
+                          : controller.onChangeLogo,
+                      child: controller.isUploadingLogo.value
+                          ? const SizedBox(
+                              height: 16,
+                              width: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Color(0xFF9F31FF),
+                                ),
+                              ),
+                            )
+                          : Text(
+                              "Change",
+                              style: context.textTheme.labelLarge?.copyWith(
+                                color: Color(0xFF9F31FF),
+                              ),
+                            ),
                     ),
                   ),
                 ],
@@ -440,27 +598,59 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 40),
         decoration: const BoxDecoration(color: Color(0xFF104B6B)),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            _bottomButton(
-              // icon: Icons.credit_card,
-              assetPath: "assets/images/MagneticCard.png",
-              label: "Mark as paid",
-              bg: const Color(0xFF52FF94),
-              onTap: controller.onMarkPaid,
-              context: context,
-            ),
-            const SizedBox(width: 14),
-            _bottomButton(
-              context: context,
-              assetPath: "assets/images/Email.png",
-              // icon: Icons.mail_outline_rounded,
-              label: "Notify",
-              bg: const Color(0xFFE5FF52),
-              onTap: controller.onNotify,
-            ),
-          ],
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          reverse: true,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              _bottomButton(
+                context: context,
+                icon: Icons.preview,
+                label: 'Preview',
+                bg: const Color(0xFF52B5FF),
+                onTap: () => controller.onPreview(),
+              ),
+              const SizedBox(width: 10),
+              Obx(() {
+                final invoice = controller.invoice.value;
+                final isUnpaid = invoice?.displayStatus == 'Unpaid';
+                return isUnpaid
+                    ? _bottomButton(
+                        // icon: Icons.credit_card,
+                        assetPath: "assets/images/MagneticCard.png",
+                        label: controller.isMarkingAsPaid.value
+                            ? "...marking"
+                            : "Mark as paid",
+                        bg: const Color(0xFF52FF94),
+                        onTap: controller.isMarkingAsPaid.value
+                            ? null
+                            : () => controller.onMarkPaid(),
+                        context: context,
+                      )
+                    : SizedBox.shrink();
+              }),
+              Obx(() {
+                final invoice = controller.invoice.value;
+                final isUnpaid = invoice?.displayStatus == 'Unpaid';
+                return isUnpaid ? const SizedBox(width: 10) : SizedBox.shrink();
+              }),
+              Obx(
+                () => _bottomButton(
+                  context: context,
+                  assetPath: "assets/images/Email.png",
+                  // icon: Icons.mail_outline_rounded,
+                  label: controller.isSendingEmail.value
+                      ? "...sending"
+                      : "Notify",
+                  bg: const Color(0xFFE5FF52),
+                  onTap: controller.isSendingEmail.value
+                      ? null
+                      : () => controller.onNotify(),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -509,6 +699,8 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
   Widget _greyText(BuildContext context, String text, {bool bold = false}) {
     return Text(
       text,
+      overflow: TextOverflow.ellipsis,
+      maxLines: 5,
       style: context.textTheme.labelSmall?.copyWith(
         fontWeight: FontWeight.w500,
         color: Colors.black.withValues(alpha: 0.45),
@@ -561,10 +753,11 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
 
   Widget _bottomButton({
     required BuildContext context,
-    required String assetPath,
+    String? assetPath,
+    IconData? icon,
     required String label,
     required Color bg,
-    required VoidCallback onTap,
+    required VoidCallback? onTap,
   }) {
     return InkWell(
       borderRadius: BorderRadius.circular(14),
@@ -579,8 +772,11 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(assetPath, height: 16, width: 16),
-            const SizedBox(width: 10),
+            if (assetPath != null)
+              Image.asset(assetPath, height: 16, width: 16)
+            else if (icon != null)
+              Icon(icon, color: Colors.black, size: 16),
+            if (assetPath != null || icon != null) const SizedBox(width: 10),
             Text(
               label,
               style: context.textTheme.labelLarge?.copyWith(
@@ -628,5 +824,18 @@ class InvoiceDetailScreen extends GetView<InvoiceDetailController> {
         ],
       ),
     );
+  }
+
+  String _calculateSessionFee(String amount) {
+    final total = double.parse(amount);
+    final sessionFee = total / 1.19;
+    return sessionFee.toStringAsFixed(2);
+  }
+
+  String _calculateTax(String amount) {
+    final total = double.parse(amount);
+    final sessionFee = total / 1.19;
+    final tax = total - sessionFee;
+    return tax.toStringAsFixed(2);
   }
 }
