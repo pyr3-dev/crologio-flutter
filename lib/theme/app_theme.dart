@@ -78,6 +78,18 @@ class CrologioTheme {
   static const Color successColor = Color(0xFF008A2E); // Success
   static const Color warningColor = Color(0xFFFFC107); // Warning
   static const Color infoColor = Color(0xFF1F77F3); // Info
+  static const Color purple50 = Color(0xFFFAF5FF);
+  static const Color purple100 = Color(0xFFF3E8FF);
+  static const Color purple200 = Color(0xFFE9D5FF);
+  static const Color purple300 = Color(0xFFD8B4FE);
+  static const Color purple400 = Color(0xFFC084FC);
+  static const Color purple500 = Color(0xFFA855F7);
+  static const Color purple600 = Color(0xFF9333EA);
+  static const Color purple700 = Color(0xFF8200DB);
+  static const Color purple750 = Color(0xFF6B21A8);
+  static const Color purple800 = Color(0xFF6B21A8);
+  static const Color purple900 = Color(0xFF581C87);
+  static const Color purple950 = Color(0xFF3B0764);
 
   // State Colors
   static const Color disabledColor = Color(0xFFB3B3B3); // Disabled

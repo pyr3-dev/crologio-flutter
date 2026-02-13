@@ -5,6 +5,8 @@ import 'package:crologio/presentation/auth/register/register_binding.dart';
 import 'package:crologio/presentation/auth/register/register_screen.dart';
 import 'package:crologio/presentation/auth/splash/splash_binding.dart';
 import 'package:crologio/presentation/auth/splash/splash_screen.dart';
+import 'package:crologio/presentation/coach/club_membership/club_membership_binding.dart';
+import 'package:crologio/presentation/coach/club_membership/club_membership_screen.dart';
 
 // Coach imports
 import 'package:crologio/presentation/coach/dashboard/coach_dashboard_binding.dart';
@@ -110,6 +112,12 @@ class AppPages {
       transition: Transition.noTransition,
       page: () => const CourtBookScreen(),
       binding: CourtBookBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.clubMemberShip,
+      transition: Transition.noTransition,
+      page: () => const ClubMembershipScreen(),
+      binding: ClubMembershipBinding(),
     ),
 
     // Student pages

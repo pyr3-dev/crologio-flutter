@@ -71,7 +71,9 @@ class CoachDrawer extends GetView<CoachDashboardController> {
                   _drawerItem(
                     icon: Icons.star,
                     title: 'Club\nMembership',
-                    onTap: () {},
+                    onTap: () {
+                      Get.toNamed(AppRoutes.clubMemberShip);
+                    },
                   ),
                 ],
               ),
