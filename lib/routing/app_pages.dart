@@ -5,6 +5,8 @@ import 'package:crologio/presentation/auth/register/register_binding.dart';
 import 'package:crologio/presentation/auth/register/register_screen.dart';
 import 'package:crologio/presentation/auth/splash/splash_binding.dart';
 import 'package:crologio/presentation/auth/splash/splash_screen.dart';
+import 'package:crologio/presentation/coach/club_membership/club_membership_binding.dart';
+import 'package:crologio/presentation/coach/club_membership/club_membership_screen.dart';
 
 // Coach imports
 import 'package:crologio/presentation/coach/dashboard/coach_dashboard_binding.dart';
@@ -19,6 +21,7 @@ import 'package:crologio/presentation/coach/club_detail/club_detail_binding.dart
 import 'package:crologio/presentation/coach/club_detail/club_detail_screen.dart';
 import 'package:crologio/presentation/coach/invoices/invoice_binding.dart';
 import 'package:crologio/presentation/coach/invoices/invoice_screen.dart';
+import 'package:crologio/presentation/coach/invoice_detail/invoice_detail_binding.dart';
 import 'package:crologio/presentation/coach/invoice_detail/invoice_detail_screen.dart';
 import 'package:crologio/presentation/coach/qr_code/qr_code_binding.dart';
 import 'package:crologio/presentation/coach/qr_code/qr_code_screen.dart';
@@ -95,8 +98,8 @@ class AppPages {
     GetPage(
       name: AppRoutes.invoiceDetail,
       transition: Transition.noTransition,
-      page: () => const InvoiceDetailScreen(),
-      binding: InvoiceBinding(),
+      page: () => InvoiceDetailScreen(),
+      binding: InvoiceDetailBinding(),
     ),
     GetPage(
       name: AppRoutes.qrCode,
@@ -109,6 +112,12 @@ class AppPages {
       transition: Transition.noTransition,
       page: () => const CourtBookScreen(),
       binding: CourtBookBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.clubMemberShip,
+      transition: Transition.noTransition,
+      page: () => const ClubMembershipScreen(),
+      binding: ClubMembershipBinding(),
     ),
 
     // Student pages

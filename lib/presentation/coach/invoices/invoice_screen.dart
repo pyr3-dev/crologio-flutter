@@ -1,132 +1,68 @@
-import 'package:crologio/presentation/coach/drawer/coach_drawer.dart';
-import 'package:crologio/routing/app_routes.dart';
-import 'package:crologio/widgets/global_appbar.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'invoice_controller.dart';
+import 'package:crologio/export.dart';
 
 class InvoiceScreen extends GetView<InvoiceController> {
   const InvoiceScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppBaseScreen(
       drawer: const CoachDrawer(),
-      backgroundColor: const Color(0xFFF4F6FA),
       appBar: const GlobalAppbar(title: 'Invoices'),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _topHeader(context),
-            const SizedBox(height: 18),
-
-            // Expanded(
-            //   child: Obx(() {
-            //     final list = controller.filteredInvoices;
-
-            //     return ListView.separated(
-            //       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            //       itemCount: list.length,
-            //       separatorBuilder: (_, __) => const SizedBox(height: 14),
-            //       itemBuilder: (_, i) => invoiceCard(context, item: list[i]),
-            //     );
-            //   }),
-            // ),
-            Expanded(
-              child: Obx(() {
-                final list = controller.filteredInvoices;
-
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                  itemCount: list.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 14),
-                  itemBuilder: (context, index) {
-                    final item = list[index];
-
-                    return invoiceCard(context: context, item: item);
-                  },
-                );
-              }),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /* ------------------------- TOP HEADER WIDGET ------------------------- */
-
-  Widget _topHeader(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
-      decoration: const BoxDecoration(
-        color: Color(0xFF1F4C67),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
-      ),
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
-          // Search
-          Container(
-            height: 46,
-            margin: const EdgeInsets.all(12),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: const BoxDecoration(color: Colors.white),
-            child: Row(
-              children: [
-                const Icon(Icons.search, color: Colors.grey),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    onChanged: (v) => controller.search.value = v,
-                    decoration: const InputDecoration(
-                      hintText: "Search invoices...",
-                      border: InputBorder.none,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          _HeaderSection(),
+          _FilterSection(),
+          Expanded(
+            child: Obx(() {
+              if (controller.isLoading.value) {
+                return _LoadingState();
+              }
 
-          const SizedBox(height: 14),
-
-          // Tabs
-          Obx(() {
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: List.generate(controller.tabs.length, (i) {
-                final active = controller.selectedTab.value == i;
-
-                return GestureDetector(
-                  onTap: () => controller.changeTab(i),
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                      left: 8,
-                      right: 8,
-                      bottom: 4,
-                    ),
-                    child: Text(
-                      controller.tabs[i],
-                      style: context.textTheme.headlineSmall?.copyWith(
-                        color: active ? Colors.white : Colors.white70,
-                        fontSize: 16,
-                      ),
-                    ),
+              if (controller.errorMessage.value != null) {
+                return RefreshIndicator(
+                  onRefresh: controller.refreshInvoices,
+                  child: _ErrorState(
+                    message: controller.errorMessage.value!,
+                    onRetry: controller.refreshInvoices,
                   ),
                 );
-              }),
-            );
-          }),
+              }
+
+              final list = controller.filteredInvoices;
+
+              if (list.isEmpty) {
+                return RefreshIndicator(
+                  onRefresh: controller.refreshInvoices,
+                  child: _EmptyState(),
+                );
+              }
+
+              return RefreshIndicator(
+                onRefresh: controller.refreshInvoices,
+                child: SafeArea(
+                  child: ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                    itemCount: list.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 14),
+                    itemBuilder: (context, index) {
+                      final item = list[index];
+                      return _invoiceCard(context: context, item: item);
+                    },
+                  ),
+                ),
+              );
+            }),
+          ),
         ],
       ),
     );
   }
 
-  /* ------------------------- INVOICE CARD WIDGET ------------------------- */
-
-  Widget invoiceCard({
+  Widget _invoiceCard({
     required BuildContext context,
-    required dynamic item, // InvoiceUIModel
+    required InvoiceResponse item,
   }) {
     return Container(
       decoration: BoxDecoration(
@@ -141,7 +77,6 @@ class InvoiceScreen extends GetView<InvoiceController> {
       ),
       child: Column(
         children: [
-          // ✅ Top White Area
           Container(
             padding: const EdgeInsets.all(14),
             decoration: const BoxDecoration(
@@ -151,21 +86,13 @@ class InvoiceScreen extends GetView<InvoiceController> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Avatar
-                CircleAvatar(
-                  radius: 50,
-
-                  backgroundImage: AssetImage(item.avatar),
-                ),
-                const SizedBox(width: 12),
-
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Name
                       Text(
-                        item.name,
+                        item.studentName,
                         style: context.textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: Colors.black,
@@ -175,21 +102,19 @@ class InvoiceScreen extends GetView<InvoiceController> {
                       const SizedBox(height: 8),
 
                       _rowIconText(
-                        // icon: Icons.calendar_month,
                         iconPath: "assets/images/Calendar.png",
-                        text: item.date,
+                        text: item.formattedDate,
                       ),
                       const SizedBox(height: 6),
 
                       _rowIconText(
                         iconPath: "assets/images/squareClock.png",
-                        text: item.time,
+                        text: item.formattedTime,
                       ),
                       const SizedBox(height: 6),
 
                       Row(
                         children: [
-                          // const Icon(Icons.monetization_on, size: 16),
                           Image.asset(
                             "assets/images/Euro_black.png",
                             height: 18,
@@ -197,7 +122,7 @@ class InvoiceScreen extends GetView<InvoiceController> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            "${item.amount}",
+                            item.amount,
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -213,11 +138,15 @@ class InvoiceScreen extends GetView<InvoiceController> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            "${item.status}",
+                            item.displayStatus,
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF2F80ED),
+                              color: item.displayStatus == "Paid"
+                                  ? Colors.green
+                                  : item.displayStatus == "Unpaid"
+                                  ? Colors.red
+                                  : Colors.orange,
                             ),
                           ),
                         ],
@@ -242,9 +171,7 @@ class InvoiceScreen extends GetView<InvoiceController> {
               children: [
                 GestureDetector(
                   onTap: () {
-                    Get.toNamed(
-                      AppRoutes.invoiceDetail,
-                    ); // Get.snackbar("Connect", "Request sent to ${club.title}");
+                    Get.toNamed(AppRoutes.invoiceDetail, arguments: item);
                   },
                   child: Container(
                     height: 34,
@@ -255,14 +182,13 @@ class InvoiceScreen extends GetView<InvoiceController> {
                     ),
                     child: Row(
                       children: [
-                        // Icon(Icons.lock, size: 16, color: Colors.black),
                         Image.asset(
                           "assets/images/Info.png",
                           height: 16,
                           width: 16,
                         ),
-                        SizedBox(width: 8),
-                        Text(
+                        const SizedBox(width: 8),
+                        const Text(
                           "Details",
                           style: TextStyle(
                             fontSize: 13,
@@ -298,126 +224,189 @@ class InvoiceScreen extends GetView<InvoiceController> {
       ],
     );
   }
+}
 
-  // Widget _invoiceCard(BuildContext context, {required dynamic item}) {
-  //   final status = item.status.toString();
-
-  //   final statusColor = status == "Paid"
-  //       ? Colors.green
-  //       : status == "Unpaid"
-  //           ? Colors.red
-  //           : Colors.blue;
-
-  //   return Container(
-  //     padding: const EdgeInsets.all(14),
-  //     decoration: BoxDecoration(
-  //       color: Colors.white,
-  //       borderRadius: BorderRadius.circular(16),
-  //       boxShadow: [
-  //         BoxShadow(
-  //           blurRadius: 14,
-  //           offset: const Offset(0, 8),
-  //           color: Colors.black.withValues(alpha: .05),
-  //         ),
-  //       ],
-  //     ),
-  //     child: Row(
-  //       crossAxisAlignment: CrossAxisAlignment.center,
-  //       children: [
-  //         CircleAvatar(
-  //           radius: 28,
-  //           backgroundColor: const Color(0xFFEAF0F5),
-  //           backgroundImage: AssetImage(item.avatar),
-  //         ),
-  //         const SizedBox(width: 12),
-
-  //         Expanded(
-  //           child: Column(
-  //             crossAxisAlignment: CrossAxisAlignment.start,
-  //             children: [
-  //               Text(
-  //                 item.name,
-  //                 style: const TextStyle(
-  //                   fontSize: 16,
-  //                   fontWeight: FontWeight.w800,
-  //                 ),
-  //               ),
-  //               const SizedBox(height: 8),
-
-  //               Row(
-  //                 children: [
-  //                   const Icon(Icons.calendar_month, size: 14),
-  //                   const SizedBox(width: 6),
-  //                   Text(item.date, style: const TextStyle(fontSize: 12)),
-  //                 ],
-  //               ),
-  //               const SizedBox(height: 4),
-
-  //               Row(
-  //                 children: [
-  //                   const Icon(Icons.access_time, size: 14),
-  //                   const SizedBox(width: 6),
-  //                   Text(item.time, style: const TextStyle(fontSize: 12)),
-  //                 ],
-  //               ),
-  //               const SizedBox(height: 4),
-
-  //               Row(
-  //                 children: [
-  //                   const Icon(Icons.attach_money, size: 14),
-  //                   Text(
-  //                     "${item.amount}",
-  //                     style: const TextStyle(fontSize: 12),
-  //                   ),
-  //                   const SizedBox(width: 10),
-  //                   Icon(Icons.circle, size: 8, color: statusColor),
-  //                   const SizedBox(width: 6),
-  //                   Text(
-  //                     status,
-  //                     style: context.textTheme.headlineSmall?.copyWith(
-  //                         fontWeight: FontWeight.w400,
-  //                         color: Colors.black,
-  //                         // fontSize: 18,
-  //                       ),
-  //                   ),
-  //                 ],
-  //               ),
-  //             ],
-  //           ),
-  //         ),
-
-  //         const SizedBox(width: 16),
-
-  //         _detailsButton(),
-  //       ],
-  //     ),
-  //   );
-  // }
-
-  /* ------------------------- DETAILS BUTTON ------------------------- */
-
-  // ignore: unused_element
-  Widget _detailsButton() {
+/// Header section with search
+class _HeaderSection extends GetView<InvoiceController> {
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      height: 32,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1F4C67),
-        borderRadius: BorderRadius.circular(18),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      decoration: const BoxDecoration(
+        color: Color(0xFF1E4B66),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(26),
+          bottomRight: Radius.circular(26),
+        ),
       ),
-      child: const Row(
-        children: [
-          Icon(Icons.check_circle, size: 16, color: Colors.green),
-          SizedBox(width: 6),
-          Text(
-            "Details",
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
+      child: Container(
+        height: 46,
+        decoration: const BoxDecoration(color: Colors.white),
+        margin: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          children: [
+            const Icon(Icons.search, color: Colors.grey),
+            Expanded(
+              child: CustomTextField(
+                onChanged: (v) => controller.search.value = v,
+                hintText: "Search invoices...",
+                border: InputBorder.none,
+              ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Filter section with invoice status filters
+class _FilterSection extends GetView<InvoiceController> {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Obx(
+          () => Row(
+            children: controller.filterOptions
+                .map(
+                  (filter) => Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: FilterChip(
+                      label: Text(filter),
+                      checkmarkColor: Colors.white,
+                      selected: controller.selectedFilter.value == filter,
+                      onSelected: (_) => controller.setFilter(filter),
+                      backgroundColor: Colors.grey.shade200,
+                      selectedColor: const Color(0xFF1E4B66),
+                      labelStyle: TextStyle(
+                        color: controller.selectedFilter.value == filter
+                            ? Colors.white
+                            : Colors.black,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Loading state widget
+class _LoadingState extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CircularAnimationIndicator(
+            size: 50,
+            color: CrologioTheme.primaryColor,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Error state widget
+class _ErrorState extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+
+  const _ErrorState({required this.message, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height * 0.6,
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.error_outline, size: 64, color: Colors.red.shade400),
+              const SizedBox(height: 16),
+              Text(
+                'Error Loading Invoices',
+                style: context.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    color: Colors.grey.shade600,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Retry'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1E4B66),
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Empty state widget
+class _EmptyState extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height * 0.6,
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.receipt_outlined,
+                size: 64,
+                color: Colors.grey.shade400,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'No Invoices Found',
+                style: context.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Try adjusting your filters or search',
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: Colors.grey.shade600,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

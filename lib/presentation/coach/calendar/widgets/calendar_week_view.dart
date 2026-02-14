@@ -278,23 +278,13 @@ class CalendarWeekView extends GetView<CoachCalendarController> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (hourSchedules.isNotEmpty)
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: Insets.i6,
-                    vertical: Insets.i2,
-                  ),
-                  decoration: BoxDecoration(
+                Text(
+                  hourSchedules.length.toString(),
+                  textAlign: TextAlign.center,
+                  style: CrologioTheme.labelSmall.copyWith(
                     color: borderColor,
-                    borderRadius: BorderRadius.circular(AppRadius.r8),
-                  ),
-                  child: Text(
-                    hourSchedules.length.toString(),
-                    textAlign: TextAlign.center,
-                    style: CrologioTheme.labelSmall.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 11,
-                    ),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 11,
                   ),
                 )
               else if (freeTimes.isNotEmpty)

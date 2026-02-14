@@ -1,4 +1,5 @@
 import 'export.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 
 void main() async {
   // Run app with error handling
@@ -45,6 +46,7 @@ class MyApp extends StatelessWidget {
         themeMode: ThemeMode.light,
         initialRoute: AppRoutes.splash,
         getPages: AppPages.pages,
+        localizationsDelegates: const [FlutterQuillLocalizations.delegate],
 
         // Global error widget
         builder: (context, widget) {

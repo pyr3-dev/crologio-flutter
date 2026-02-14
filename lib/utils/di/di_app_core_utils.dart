@@ -15,6 +15,8 @@ Future<void> initDependenciesAppCoreUtils() async {
   getIt.registerLazySingleton<CoachDashboardApiClient>(
     () => CoachDashboardApiClient(),
   );
+  getIt.registerLazySingleton<ClubApiClient>(() => ClubApiClient());
+  getIt.registerLazySingleton<InvoiceApiClient>(() => InvoiceApiClient());
 }
 
 GetStorageService get getStorageService => GetIt.I.get<GetStorageService>();
@@ -22,3 +24,5 @@ DioClient get dioClient => GetIt.I.get<DioClient>();
 AuthApiClient get authApiClient => GetIt.I.get<AuthApiClient>();
 CoachDashboardApiClient get coachDashboardApiClient =>
     GetIt.I.get<CoachDashboardApiClient>();
+ClubApiClient get clubApiClient => GetIt.I.get<ClubApiClient>();
+InvoiceApiClient get invoiceApiClient => GetIt.I.get<InvoiceApiClient>();
