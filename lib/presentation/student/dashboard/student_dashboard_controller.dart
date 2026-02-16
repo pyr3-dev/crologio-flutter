@@ -7,6 +7,7 @@ class StudentDashboardController extends GetxController {
   void onInit() {
     super.onInit();
     loadUser();
+    socketService.connect();
   }
 
   void loadUser() {

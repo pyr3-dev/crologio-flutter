@@ -66,6 +66,7 @@ export 'package:crologio/models/login_response.dart';
 export 'package:crologio/models/dashboard/schedule_response.dart';
 export 'package:crologio/models/club_response.dart';
 export 'package:crologio/models/invoice_response.dart';
+export 'package:crologio/models/notification_response.dart';
 export 'package:crologio/models/user_response.dart'
     hide ClubAssignment, Club, $ClubAssignmentCopyWith, $ClubCopyWith;
 export 'package:crologio/presentation/coach/dashboard/widget/add_schedule_dialog.dart';
@@ -74,6 +75,8 @@ export 'package:crologio/apis/auth_api_client.dart';
 export 'package:crologio/apis/coach_dashboard_api_client.dart';
 export 'package:crologio/apis/club_api_client.dart';
 export 'package:crologio/apis/invoice_api_client.dart';
+export 'package:crologio/apis/notification_api_client.dart';
+export 'package:crologio/services/socket_service.dart';
 
 // Auth screens
 export 'package:crologio/presentation/auth/splash/splash_binding.dart';

@@ -4,7 +4,6 @@ class GlobalAppbar extends StatelessWidget implements PreferredSizeWidget {
   final Color backgroundColor;
   final String title;
   final String avatarPath;
-  final int notificationCount;
   final VoidCallback? onMenuTap;
   final VoidCallback? onAvatarTap;
 
@@ -13,7 +12,6 @@ class GlobalAppbar extends StatelessWidget implements PreferredSizeWidget {
     this.backgroundColor = const Color(0xFF1F4D6A),
     this.title = '',
     this.avatarPath = 'assets/images/person.png',
-    this.notificationCount = 1,
     this.onMenuTap,
     this.onAvatarTap,
   });
@@ -57,37 +55,10 @@ class GlobalAppbar extends StatelessWidget implements PreferredSizeWidget {
                 _openProfileMenu(details.globalPosition);
               }
             },
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundImage: AssetImage(avatarPath),
-                ),
-                if (notificationCount > 0)
-                  Positioned(
-                    right: -2,
-                    bottom: -2,
-                    child: Container(
-                      height: 18,
-                      width: 18,
-                      decoration: const BoxDecoration(
-                        color: Colors.red,
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        '$notificationCount',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            child: Obx(() {
+              final count = socketService.unreadCount.value;
+              return _avatarWithBadge(count);
+            }),
           ),
           const SizedBox(width: 14),
         ],
@@ -95,7 +66,39 @@ class GlobalAppbar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
+  Widget _avatarWithBadge(int count) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        CircleAvatar(radius: 20, backgroundImage: AssetImage(avatarPath)),
+        if (count > 0)
+          Positioned(
+            right: -2,
+            bottom: -2,
+            child: Container(
+              height: 18,
+              width: 18,
+              decoration: const BoxDecoration(
+                color: Colors.red,
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                '$count',
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   void _openProfileMenu(Offset tapPosition) {
+    final count = socketService.unreadCount.value;
     showMenu<String>(
       context: Get.context!,
       position: RelativeRect.fromLTRB(tapPosition.dx, tapPosition.dy, 16, 0),
@@ -106,7 +109,7 @@ class GlobalAppbar extends StatelessWidget implements PreferredSizeWidget {
         _profileMenuItem(
           icon: Icons.notifications,
           text: 'Notifications',
-          badge: notificationCount,
+          badge: count,
           value: 'notifications',
         ),
         _profileMenuItem(
@@ -181,6 +184,7 @@ class GlobalAppbar extends StatelessWidget implements PreferredSizeWidget {
   static void _handleMenuAction(dynamic value) {
     switch (value) {
       case 'notifications':
+        Get.toNamed(AppRoutes.notifications);
         break;
       case 'messages':
         break;

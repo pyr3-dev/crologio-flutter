@@ -27,6 +27,8 @@ import 'package:crologio/presentation/coach/qr_code/qr_code_binding.dart';
 import 'package:crologio/presentation/coach/qr_code/qr_code_screen.dart';
 import 'package:crologio/presentation/coach/court_booking/court_book_binding.dart';
 import 'package:crologio/presentation/coach/court_booking/court_book_screen.dart';
+import 'package:crologio/presentation/coach/notifications/notification_binding.dart';
+import 'package:crologio/presentation/coach/notifications/notification_screen.dart';
 
 // Shared imports
 import 'package:crologio/presentation/student/dashboard/student_dashboard_binding.dart';
@@ -118,6 +120,12 @@ class AppPages {
       transition: Transition.noTransition,
       page: () => const ClubMembershipScreen(),
       binding: ClubMembershipBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.notifications,
+      transition: Transition.noTransition,
+      page: () => const NotificationScreen(),
+      binding: NotificationBinding(),
     ),
 
     // Student pages

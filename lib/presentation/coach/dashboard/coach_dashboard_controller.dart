@@ -1,4 +1,3 @@
-import 'package:crologio/models/dashboard/schedule_response.dart';
 import 'package:intl/intl.dart';
 import 'package:crologio/export.dart';
 
@@ -30,13 +29,11 @@ class CoachDashboardController extends GetxController {
   // Expanded time slots (7am-10pm by default)
   final isTimeExpanded = false.obs;
 
-  // Notification count
-  final notificationCount = 1.obs;
-
   @override
   void onInit() {
     super.onInit();
     _loadAllData();
+    socketService.connect();
   }
 
   Future<void> _loadAllData() async {

@@ -15,6 +15,7 @@ abstract class AppRoutes {
   static const String qrCode = '/qr-code';
   static const String courtBooking = '/court-booking';
   static const String clubMemberShip = '/club-membership';
+  static const String notifications = '/notifications';
 
   // Student routes
   static const String studentDashboard = '/student-dashboard';

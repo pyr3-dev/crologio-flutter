@@ -50,6 +50,12 @@ class ApiConstants {
   static const String sendInviteLink = '/coach/sendInviteLink';
 
   // Notification Endpoints
+  static const String fetchNotifications = '/notifications';
+  static const String unreadNotificationCount = '/notifications/unreadCount';
+  static const String markNotificationAsRead = '/notifications/markAsRead';
+  static const String markAllNotificationsAsRead =
+      '/notifications/markAllAsRead';
+  static const String deleteNotifications = '/notifications/deleteNotifs';
   static const String createProfileChangeRequest =
       '/notifications/createProfileChangeRequest';
   static const String linkRequest = '/notifications/linkRequest';

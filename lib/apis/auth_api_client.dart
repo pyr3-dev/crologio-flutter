@@ -51,6 +51,7 @@ class AuthApiClient {
   Future<void> logout() async {
     _log.info('AuthRepositoryRemote: User logging out.');
     try {
+      socketService.disconnect();
       getStorageService.setToken(null);
       dioClient.clearCookies();
       getStorageService.removeUserData();
