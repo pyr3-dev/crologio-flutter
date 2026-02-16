@@ -71,17 +71,8 @@ class ChatScreen extends GetView<ChatController> {
                       itemBuilder: (context, index) {
                         final message = controller.messages[index];
                         final isMe = message.isFromMe(userId);
-                        final showAvatar =
-                            !isMe &&
-                            (index == 0 ||
-                                controller.messages[index - 1].senderId !=
-                                    message.senderId);
 
-                        return _MessageBubble(
-                          message: message,
-                          isMe: isMe,
-                          showAvatar: showAvatar,
-                        );
+                        return _MessageBubble(message: message, isMe: isMe);
                       },
                     ),
                   ),
@@ -105,19 +96,14 @@ class ChatScreen extends GetView<ChatController> {
 class _MessageBubble extends StatelessWidget {
   final MessageResponse message;
   final bool isMe;
-  final bool showAvatar;
 
-  const _MessageBubble({
-    required this.message,
-    required this.isMe,
-    required this.showAvatar,
-  });
+  const _MessageBubble({required this.message, required this.isMe});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(
-        top: showAvatar ? 8 : 2,
+        top: 2,
         bottom: 2,
         left: isMe ? 48 : 0,
         right: isMe ? 0 : 48,
@@ -128,24 +114,6 @@ class _MessageBubble extends StatelessWidget {
             : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          if (!isMe && showAvatar)
-            Container(
-              width: 28,
-              height: 28,
-              margin: const EdgeInsets.only(right: 6),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1F4D6A).withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: const Icon(
-                Icons.person,
-                size: 16,
-                color: Color(0xFF1F4D6A),
-              ),
-            )
-          else if (!isMe)
-            const SizedBox(width: 34),
           Flexible(
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
