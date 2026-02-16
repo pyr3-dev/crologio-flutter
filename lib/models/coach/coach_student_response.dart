@@ -69,6 +69,12 @@ extension CoachStudentExtension on CoachStudent {
       return const Color(0xFFF7931E);
     }
   }
+
+  String? get fullProfilePictureUrl {
+    return profilePictureUrl != null
+        ? AppConstants.s3AvatarUrl + profilePictureUrl!
+        : null;
+  }
 }
 
 @freezed

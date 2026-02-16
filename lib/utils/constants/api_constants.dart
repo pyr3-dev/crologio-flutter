@@ -60,6 +60,21 @@ class ApiConstants {
       '/notifications/createProfileChangeRequest';
   static const String linkRequest = '/notifications/linkRequest';
 
+  // Messages Endpoints
+  static const String getConversations = '/messages/getConvos';
+  static const String getConversation = '/messages/getConvo';
+  static const String getConversationsUnreadMap =
+      '/messages/getConvosUnreadMap';
+  static const String sendMessage = '/messages/sendMessage';
+  static const String createConversation = '/messages/createConvo';
+  static const String sendCreateConversationMessage =
+      '/messages/sendCreateConvoMessage';
+  static const String messagesBase = '/messages';
+  static const String conversationUnread = '/messages/unread';
+
+  // User Endpoints
+  static const String getStudentCoaches = '/user/getStudentCoaches';
+
   // Club Endpoints
   static const String fetchAllClubs = '/club/fetchAllClubs';
 

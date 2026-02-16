@@ -3,6 +3,9 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 
 typedef NotificationCallback = void Function(NotificationResponse notification);
 typedef NotificationIdCallback = void Function(String notificationId);
+typedef MessageSentCallback = void Function(MessageResponse message);
+typedef ConversationCreatedCallback =
+    void Function(ConversationResponse conversation);
 
 class SocketService {
   final _log = Logger('SocketService');
@@ -15,6 +18,9 @@ class SocketService {
   NotificationCallback? onNotificationUpdated;
   NotificationIdCallback? onNotificationDeleted;
   NotificationIdCallback? onNotificationRead;
+
+  MessageSentCallback? onMessageSent;
+  ConversationCreatedCallback? onConversationCreated;
 
   Future<void> connect() async {
     _fetchUnreadCount();
@@ -137,6 +143,31 @@ class SocketService {
       }
       _fetchUnreadCount();
     });
+
+    // Message events
+    _socket!.on('message:sent', (data) {
+      _log.info('Received message:sent');
+      try {
+        final message = MessageResponse.fromJson(
+          data is Map<String, dynamic> ? data : Map<String, dynamic>.from(data),
+        );
+        onMessageSent?.call(message);
+      } catch (e) {
+        _log.warning('Failed to parse message:sent: $e');
+      }
+    });
+
+    _socket!.on('conversation:created', (data) {
+      _log.info('Received conversation:created');
+      try {
+        final conversation = ConversationResponse.fromJson(
+          data is Map<String, dynamic> ? data : Map<String, dynamic>.from(data),
+        );
+        onConversationCreated?.call(conversation);
+      } catch (e) {
+        _log.warning('Failed to parse conversation:created: $e');
+      }
+    });
   }
 
   void disconnect() {
@@ -145,6 +176,8 @@ class SocketService {
     onNotificationUpdated = null;
     onNotificationDeleted = null;
     onNotificationRead = null;
+    onMessageSent = null;
+    onConversationCreated = null;
     _socket?.disconnect();
     _socket?.dispose();
     _socket = null;

@@ -67,10 +67,16 @@ class GlobalAppbar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   Widget _avatarWithBadge(int count) {
+    final user = GetStorageService().getUserData();
+    final imageProvider =
+        user?.profilePictureUrl != null && user!.profilePictureUrl!.isNotEmpty
+        ? NetworkImage(AppConstants.s3AvatarUrl + user.profilePictureUrl!)
+        : AssetImage(avatarPath) as ImageProvider;
+
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        CircleAvatar(radius: 20, backgroundImage: AssetImage(avatarPath)),
+        CircleAvatar(radius: 20, backgroundImage: imageProvider),
         if (count > 0)
           Positioned(
             right: -2,
@@ -187,10 +193,12 @@ class GlobalAppbar extends StatelessWidget implements PreferredSizeWidget {
         Get.toNamed(AppRoutes.notifications);
         break;
       case 'messages':
+        Get.toNamed(AppRoutes.messages);
         break;
       case 'profile':
         break;
       case 'invoices':
+        Get.toNamed(AppRoutes.invoices);
         break;
       case 'logout':
         authApiClient.logout();

@@ -16,6 +16,8 @@ abstract class AppRoutes {
   static const String courtBooking = '/court-booking';
   static const String clubMemberShip = '/club-membership';
   static const String notifications = '/notifications';
+  static const String messages = '/messages';
+  static const String chat = '/chat';
 
   // Student routes
   static const String studentDashboard = '/student-dashboard';

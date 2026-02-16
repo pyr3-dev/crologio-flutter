@@ -144,6 +144,24 @@ class NotificationController extends GetxController {
     }
   }
 
+  Future<void> onNotificationTap(NotificationResponse notification) async {
+    if (!notification.isRead) {
+      await markAsRead(notification.id);
+    }
+    if (notification.isMessage && notification.data != null) {
+      final conversationId = notification.data!['conversationId'] as String?;
+      if (conversationId != null) {
+        Get.toNamed(
+          AppRoutes.chat,
+          arguments: {
+            'conversationId': conversationId,
+            'participantName': notification.actorName,
+          },
+        );
+      }
+    }
+  }
+
   Future<void> deleteNotification(String id) async {
     if (deletingNotificationIds.contains(id) || isMarkingAllAsRead.value) {
       return;

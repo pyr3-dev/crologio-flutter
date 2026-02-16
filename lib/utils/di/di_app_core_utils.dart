@@ -20,6 +20,7 @@ Future<void> initDependenciesAppCoreUtils() async {
   getIt.registerLazySingleton<NotificationApiClient>(
     () => NotificationApiClient(),
   );
+  getIt.registerLazySingleton<MessageApiClient>(() => MessageApiClient());
   getIt.registerLazySingleton<SocketService>(() => SocketService());
 }
 
@@ -32,4 +33,5 @@ ClubApiClient get clubApiClient => GetIt.I.get<ClubApiClient>();
 InvoiceApiClient get invoiceApiClient => GetIt.I.get<InvoiceApiClient>();
 NotificationApiClient get notificationApiClient =>
     GetIt.I.get<NotificationApiClient>();
+MessageApiClient get messageApiClient => GetIt.I.get<MessageApiClient>();
 SocketService get socketService => GetIt.I.get<SocketService>();

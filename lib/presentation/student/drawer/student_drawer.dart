@@ -29,6 +29,13 @@ class StudentDrawer extends GetView<StudentDashboardController> {
                   _drawerItem(icon: Icons.home, title: 'Coaches', onTap: () {}),
                   _drawerItem(icon: Icons.hub, title: 'Clubs', onTap: () {}),
                   _drawerItem(
+                    icon: Icons.chat_bubble_outline,
+                    title: 'Messages',
+                    onTap: () {
+                      Get.toNamed(AppRoutes.messages);
+                    },
+                  ),
+                  _drawerItem(
                     icon: Icons.receipt_long,
                     title: 'Invoices',
                     onTap: () {},

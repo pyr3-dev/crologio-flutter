@@ -104,8 +104,8 @@ class NotificationScreen extends GetView<NotificationController> {
                 isDeleting: isDeleting,
                 isMarkingAllAsRead: controller.isMarkingAllAsRead.value,
                 onTap: () {
-                  if (!notification.isRead && !isDeleting) {
-                    controller.markAsRead(notification.id);
+                  if (!isDeleting) {
+                    controller.onNotificationTap(notification);
                   }
                 },
                 onDismissed: () =>

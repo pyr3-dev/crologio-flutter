@@ -29,6 +29,10 @@ import 'package:crologio/presentation/coach/court_booking/court_book_binding.dar
 import 'package:crologio/presentation/coach/court_booking/court_book_screen.dart';
 import 'package:crologio/presentation/coach/notifications/notification_binding.dart';
 import 'package:crologio/presentation/coach/notifications/notification_screen.dart';
+import 'package:crologio/presentation/coach/messages/message_binding.dart';
+import 'package:crologio/presentation/coach/messages/message_screen.dart';
+import 'package:crologio/presentation/coach/messages/chat_binding.dart';
+import 'package:crologio/presentation/coach/messages/chat_screen.dart';
 
 // Shared imports
 import 'package:crologio/presentation/student/dashboard/student_dashboard_binding.dart';
@@ -126,6 +130,18 @@ class AppPages {
       transition: Transition.noTransition,
       page: () => const NotificationScreen(),
       binding: NotificationBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.messages,
+      transition: Transition.noTransition,
+      page: () => const MessageScreen(),
+      binding: MessageBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.chat,
+      transition: Transition.rightToLeft,
+      page: () => const ChatScreen(),
+      binding: ChatBinding(),
     ),
 
     // Student pages
