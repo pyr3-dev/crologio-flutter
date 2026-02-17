@@ -51,6 +51,9 @@ class ChatController extends GetxController {
   }
 
   void _onMessageSent(MessageResponse message) {
+    // Always forward to MessageController so conversation list updates
+    _previousMessageSentCallback?.call(message);
+
     if (message.conversationId != conversationId) return;
     // Avoid duplicates — if the real message already exists, skip
     if (messages.any((m) => m.id == message.id)) return;
@@ -60,19 +63,20 @@ class ChatController extends GetxController {
       final tempIndex = messages.indexWhere((m) => m.id.startsWith('temp_'));
       if (tempIndex != -1) {
         messages[tempIndex] = message;
+        _markAsRead();
         return;
       }
     }
 
     messages.add(message);
-    _scrollToBottom();
     // Mark as read since user is viewing the conversation
     _markAsRead();
   }
 
   void _onScroll() {
-    if (scrollController.position.pixels <=
-            scrollController.position.minScrollExtent + 50 &&
+    // With reverse: true, scrolling up towards older messages = maxScrollExtent
+    if (scrollController.position.pixels >=
+            scrollController.position.maxScrollExtent - 50 &&
         hasNextPage.value &&
         !isLoading.value) {
       _loadMoreMessages();
@@ -91,8 +95,6 @@ class ChatController extends GetxController {
       );
       messages.assignAll(result.messages);
       hasNextPage.value = result.hasNext;
-
-      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
     } catch (e) {
       _log.warning('Failed to fetch messages: $e');
       errorMessage.value = 'Failed to load messages';
@@ -151,7 +153,6 @@ class ChatController extends GetxController {
       createdAt: DateTime.now(),
     );
     messages.add(optimisticMessage);
-    _scrollToBottom();
 
     try {
       final sentMessage = await messageApiClient.sendMessage(
@@ -165,7 +166,6 @@ class ChatController extends GetxController {
       } else if (!messages.any((m) => m.id == sentMessage.id)) {
         // Neither temp nor real exists — socket may have been missed
         messages.add(sentMessage);
-        _scrollToBottom();
       }
     } catch (e) {
       _log.warning('Failed to send message: $e');
@@ -181,17 +181,5 @@ class ChatController extends GetxController {
 
   Future<void> refreshMessages() async {
     await _fetchMessages();
-  }
-
-  void _scrollToBottom() {
-    if (scrollController.hasClients) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        scrollController.animateTo(
-          scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      });
-    }
   }
 }

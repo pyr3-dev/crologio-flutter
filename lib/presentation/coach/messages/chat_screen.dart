@@ -47,36 +47,38 @@ class ChatScreen extends GetView<ChatController> {
                 return const _ChatEmptyState();
               }
 
-              return Column(
-                children: [
-                  // Load more indicator
-                  if (controller.isLoading.value &&
-                      controller.messages.isNotEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    ),
-                  Expanded(
-                    child: ListView.builder(
-                      controller: controller.scrollController,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      itemCount: controller.messages.length,
-                      itemBuilder: (context, index) {
-                        final message = controller.messages[index];
-                        final isMe = message.isFromMe(userId);
+              return ListView.builder(
+                controller: controller.scrollController,
+                reverse: true,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                itemCount: controller.messages.length,
+                itemBuilder: (context, index) {
+                  final message = controller
+                      .messages[controller.messages.length - 1 - index];
+                  final isMe = message.isFromMe(userId);
 
-                        return _MessageBubble(message: message, isMe: isMe);
-                      },
-                    ),
-                  ),
-                ],
+                  if (index == controller.messages.length - 1 &&
+                      controller.isLoading.value) {
+                    return Column(
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                        _MessageBubble(message: message, isMe: isMe),
+                      ],
+                    );
+                  }
+
+                  return _MessageBubble(message: message, isMe: isMe);
+                },
               );
             }),
           ),
@@ -85,7 +87,6 @@ class ChatScreen extends GetView<ChatController> {
           _MessageInputBar(
             textController: controller.textController,
             onSend: controller.sendMessage,
-            isSending: controller.isSendingMessage,
           ),
         ],
       ),
@@ -134,7 +135,9 @@ class _MessageBubble extends StatelessWidget {
                 ],
               ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: isMe
+                    ? CrossAxisAlignment.end
+                    : CrossAxisAlignment.start,
                 children: [
                   Text(
                     message.body,
@@ -166,13 +169,8 @@ class _MessageBubble extends StatelessWidget {
 class _MessageInputBar extends StatelessWidget {
   final TextEditingController textController;
   final VoidCallback onSend;
-  final RxBool isSending;
 
-  const _MessageInputBar({
-    required this.textController,
-    required this.onSend,
-    required this.isSending,
-  });
+  const _MessageInputBar({required this.textController, required this.onSend});
 
   @override
   Widget build(BuildContext context) {
@@ -206,20 +204,12 @@ class _MessageInputBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Obx(
-            () => IconButton(
-              onPressed: isSending.value ? null : onSend,
-              icon: isSending.value
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.send_rounded),
-              color: const Color(0xFF1F4D6A),
-              style: IconButton.styleFrom(
-                backgroundColor: const Color(0xFF1F4D6A).withValues(alpha: 0.1),
-              ),
+          IconButton(
+            onPressed: onSend,
+            icon: const Icon(Icons.send_rounded),
+            color: const Color(0xFF1F4D6A),
+            style: IconButton.styleFrom(
+              backgroundColor: const Color(0xFF1F4D6A).withValues(alpha: 0.1),
             ),
           ),
         ],
